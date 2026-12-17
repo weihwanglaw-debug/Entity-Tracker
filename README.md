@@ -12,7 +12,7 @@ Use PowerShell 7 from the project root, Node 24 with npm, .NET SDK 10, PostgreSQ
 
 1. Run `dotnet restore --locked-mode` and `npm --prefix web ci`.
 2. Run `./scripts/setup.ps1`. It checks for conflicting databases and roles, creates entityhub and entityhub_test, applies migrations and grants restricted permissions. It uses the local postgres password file or prompts for the PostgreSQL password. Application connection strings are encrypted for the current Windows user in the ignored .local directory. Preserve those files.
-3. Enter a fictional administrator email and a private password of 15–128 characters twice. If provisioning was already completed, run `./scripts/seed.ps1` alone. Rerunning seeding does not reset credentials.
+3. Enter a fictional administrator email and a private password of 6–128 characters twice. If provisioning was already completed, run `./scripts/seed.ps1` alone. Rerunning seeding does not reset credentials.
 4. Run `npm --prefix web run build` then `./scripts/run.ps1`. Open https://localhost:7143. Stop with Ctrl+C.
 
 The application reads ProductName and security settings from api/appsettings.json. It uses secure same-origin cookies. Never serve the repository as a static directory. Only web/dist is served by the API. No hosting, email delivery or identity provider is configured.

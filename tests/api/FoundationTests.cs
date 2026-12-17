@@ -23,7 +23,13 @@ public class FoundationTests
         await using var factory = new WebApplicationFactory<Program>();
         var client = factory.CreateClient(new() { BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false });
         var credentials = (ICredentials)factory.Services.GetService(typeof(ICredentials))!;
-        await Seed(db, "initial@example.test", RandomSecret(), credentials);
+        var policy = await client.GetFromJsonAsync<Config>("/api/v1/app-config", cancellation);
+        Assert.Equal(6, policy!.MinimumLength);
+        Assert.Equal(128, policy.MaximumLength);
+        Assert.True(credentials.ValidPassword(new string('a', 128)));
+        Assert.False(credentials.ValidPassword(new string('a', 129)));
+        await Assert.ThrowsAsync<ArgumentException>(() => Seed(db, "initial@example.test", RandomSecret()[..5], credentials));
+        await Seed(db, "initial@example.test", RandomSecret()[..6], credentials);
         await using var conn = await db.OpenConnectionAsync(cancellation);
         async Task<long> CountUsers() => (long)(await Sql(conn, "SELECT count(*) FROM users").ExecuteScalarAsync(cancellation))!;
         var before = await CountUsers();
@@ -60,7 +66,7 @@ public class FoundationTests
         await Sql(conn, "UPDATE auth_sessions SET last_seen=now()-interval '1 hour' WHERE user_id=@id", ("id", id)).ExecuteNonQueryAsync(cancellation);
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync(me, cancellation)).StatusCode);
         await Post("login", login);
-        var changed = RandomSecret();
+        var changed = RandomNumberGenerator.GetString("abcdefghijklmnopqrstuvwxyz", 6);
         Assert.Equal(HttpStatusCode.BadRequest, (await Post("change-password", new PasswordInput(password,"short"))).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await Post("change-password", new PasswordInput(password,changed))).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync(me, cancellation)).StatusCode);
