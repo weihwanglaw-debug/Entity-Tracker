@@ -4,11 +4,30 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+export type AccessBlock = {
+    id: null | string;
+    allCompanies: boolean;
+    companies: Array<string>;
+    allCategories: boolean;
+    categories: Array<string>;
+    editProfile: boolean;
+};
+
+export type AccessScope = {
+    grants: Array<Grant>;
+};
+
 export type Account = {
     name: string;
     email: string;
     mustChangePassword: boolean;
     menu: Array<string>;
+};
+
+export type Choice = {
+    id: string;
+    name: string;
+    active: boolean;
 };
 
 export type Config = {
@@ -17,8 +36,26 @@ export type Config = {
     maximumLength: number | string;
 };
 
+export type CopyRole = {
+    name: string;
+};
+
 export type Csrf = {
     token: string;
+};
+
+export type Grant = {
+    roleId: string;
+    role: string;
+    block: AccessBlock;
+};
+
+export type HistoryEntry = {
+    occurredAt: string;
+    actor: string;
+    action: string;
+    before: null | string;
+    after: null | string;
 };
 
 export type HttpValidationProblemDetails = {
@@ -37,9 +74,37 @@ export type LoginInput = {
     password: string;
 };
 
+export type MembersEdit = {
+    users: Array<string>;
+};
+
+export type PageResultOfChoice = {
+    items: Array<Choice>;
+    total: number | string;
+};
+
+export type PageResultOfHistoryEntry = {
+    items: Array<HistoryEntry>;
+    total: number | string;
+};
+
+export type PageResultOfRoleView = {
+    items: Array<RoleView>;
+    total: number | string;
+};
+
+export type PageResultOfUserView = {
+    items: Array<UserView>;
+    total: number | string;
+};
+
 export type PasswordInput = {
     currentPassword: string;
     newPassword: string;
+};
+
+export type PasswordReset = {
+    password: string;
 };
 
 export type ProblemDetails = {
@@ -48,6 +113,46 @@ export type ProblemDetails = {
     status?: null | number | string;
     detail?: null | string;
     instance?: null | string;
+};
+
+export type RoleEdit = {
+    name: string;
+    description: string;
+    blocks: Array<AccessBlock>;
+};
+
+export type RoleView = {
+    id: string;
+    name: string;
+    description: string;
+    builtIn: boolean;
+    users: Array<string>;
+    version: number | string;
+    updatedAt: string;
+    blocks: Array<AccessBlock>;
+    companyCount?: null | string;
+};
+
+export type Saved = {
+    id: string;
+};
+
+export type UserEdit = {
+    name: string;
+    email: string;
+    enabled: boolean;
+    roles: Array<string>;
+    password?: null | string;
+};
+
+export type UserView = {
+    id: string;
+    name: string;
+    email: string;
+    enabled: boolean;
+    roles: Array<string>;
+    version: number | string;
+    status?: null | string;
 };
 
 export type AppConfigData = {
@@ -219,3 +324,901 @@ export type ChangePasswordResponses = {
 };
 
 export type ChangePasswordResponse = ChangePasswordResponses[keyof ChangePasswordResponses];
+
+export type ListUsersData = {
+    body?: never;
+    path?: never;
+    query?: {
+        Page?: number | string;
+        PageSize?: number | string;
+        Search?: string;
+        SortBy?: string;
+        SortDirection?: string;
+        role?: string;
+        status?: string;
+    };
+    url: '/api/v1/users';
+};
+
+export type ListUsersErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Precondition Failed
+     */
+    412: ProblemDetails;
+};
+
+export type ListUsersError = ListUsersErrors[keyof ListUsersErrors];
+
+export type ListUsersResponses = {
+    /**
+     * OK
+     */
+    200: PageResultOfUserView;
+};
+
+export type ListUsersResponse = ListUsersResponses[keyof ListUsersResponses];
+
+export type CreateUserData = {
+    body: UserEdit;
+    headers: {
+        /**
+         * Obtain from GET /api/v1/auth/csrf using the same cookie session.
+         */
+        'X-CSRF': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/users';
+};
+
+export type CreateUserErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Precondition Failed
+     */
+    412: ProblemDetails;
+};
+
+export type CreateUserError = CreateUserErrors[keyof CreateUserErrors];
+
+export type CreateUserResponses = {
+    /**
+     * OK
+     */
+    200: Saved;
+};
+
+export type CreateUserResponse = CreateUserResponses[keyof CreateUserResponses];
+
+export type GetUserData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/users/{id}';
+};
+
+export type GetUserErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Precondition Failed
+     */
+    412: ProblemDetails;
+};
+
+export type GetUserError = GetUserErrors[keyof GetUserErrors];
+
+export type GetUserResponses = {
+    /**
+     * OK
+     */
+    200: UserView;
+};
+
+export type GetUserResponse = GetUserResponses[keyof GetUserResponses];
+
+export type UpdateUserData = {
+    body: UserEdit;
+    headers: {
+        /**
+         * Current record version
+         */
+        'If-Match': string;
+        /**
+         * Obtain from GET /api/v1/auth/csrf using the same cookie session.
+         */
+        'X-CSRF': string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/users/{id}';
+};
+
+export type UpdateUserErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Precondition Failed
+     */
+    412: ProblemDetails;
+};
+
+export type UpdateUserError = UpdateUserErrors[keyof UpdateUserErrors];
+
+export type UpdateUserResponses = {
+    /**
+     * OK
+     */
+    200: Saved;
+};
+
+export type UpdateUserResponse = UpdateUserResponses[keyof UpdateUserResponses];
+
+export type GetAccessData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/users/{id}/effective-access';
+};
+
+export type GetAccessErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Precondition Failed
+     */
+    412: ProblemDetails;
+};
+
+export type GetAccessError = GetAccessErrors[keyof GetAccessErrors];
+
+export type GetAccessResponses = {
+    /**
+     * OK
+     */
+    200: AccessScope;
+};
+
+export type GetAccessResponse = GetAccessResponses[keyof GetAccessResponses];
+
+export type ResetPasswordData = {
+    body: PasswordReset;
+    headers: {
+        /**
+         * Current record version
+         */
+        'If-Match': string;
+        /**
+         * Obtain from GET /api/v1/auth/csrf using the same cookie session.
+         */
+        'X-CSRF': string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/users/{id}/reset-password';
+};
+
+export type ResetPasswordErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Precondition Failed
+     */
+    412: ProblemDetails;
+};
+
+export type ResetPasswordError = ResetPasswordErrors[keyof ResetPasswordErrors];
+
+export type ResetPasswordResponses = {
+    /**
+     * OK
+     */
+    200: Saved;
+};
+
+export type ResetPasswordResponse = ResetPasswordResponses[keyof ResetPasswordResponses];
+
+export type ListRolesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        Page?: number | string;
+        PageSize?: number | string;
+        Search?: string;
+        SortBy?: string;
+        SortDirection?: string;
+    };
+    url: '/api/v1/roles';
+};
+
+export type ListRolesErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Precondition Failed
+     */
+    412: ProblemDetails;
+};
+
+export type ListRolesError = ListRolesErrors[keyof ListRolesErrors];
+
+export type ListRolesResponses = {
+    /**
+     * OK
+     */
+    200: PageResultOfRoleView;
+};
+
+export type ListRolesResponse = ListRolesResponses[keyof ListRolesResponses];
+
+export type CreateRoleData = {
+    body: RoleEdit;
+    headers: {
+        /**
+         * Obtain from GET /api/v1/auth/csrf using the same cookie session.
+         */
+        'X-CSRF': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/roles';
+};
+
+export type CreateRoleErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Precondition Failed
+     */
+    412: ProblemDetails;
+};
+
+export type CreateRoleError = CreateRoleErrors[keyof CreateRoleErrors];
+
+export type CreateRoleResponses = {
+    /**
+     * OK
+     */
+    200: Saved;
+};
+
+export type CreateRoleResponse = CreateRoleResponses[keyof CreateRoleResponses];
+
+export type DeleteRoleData = {
+    body?: never;
+    headers: {
+        /**
+         * Current record version
+         */
+        'If-Match': string;
+        /**
+         * Obtain from GET /api/v1/auth/csrf using the same cookie session.
+         */
+        'X-CSRF': string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/roles/{id}';
+};
+
+export type DeleteRoleErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Precondition Failed
+     */
+    412: ProblemDetails;
+};
+
+export type DeleteRoleError = DeleteRoleErrors[keyof DeleteRoleErrors];
+
+export type DeleteRoleResponses = {
+    /**
+     * OK
+     */
+    200: Saved;
+};
+
+export type DeleteRoleResponse = DeleteRoleResponses[keyof DeleteRoleResponses];
+
+export type GetRoleData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/roles/{id}';
+};
+
+export type GetRoleErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Precondition Failed
+     */
+    412: ProblemDetails;
+};
+
+export type GetRoleError = GetRoleErrors[keyof GetRoleErrors];
+
+export type GetRoleResponses = {
+    /**
+     * OK
+     */
+    200: RoleView;
+};
+
+export type GetRoleResponse = GetRoleResponses[keyof GetRoleResponses];
+
+export type UpdateRoleData = {
+    body: RoleEdit;
+    headers: {
+        /**
+         * Current record version
+         */
+        'If-Match': string;
+        /**
+         * Obtain from GET /api/v1/auth/csrf using the same cookie session.
+         */
+        'X-CSRF': string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/roles/{id}';
+};
+
+export type UpdateRoleErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Precondition Failed
+     */
+    412: ProblemDetails;
+};
+
+export type UpdateRoleError = UpdateRoleErrors[keyof UpdateRoleErrors];
+
+export type UpdateRoleResponses = {
+    /**
+     * OK
+     */
+    200: Saved;
+};
+
+export type UpdateRoleResponse = UpdateRoleResponses[keyof UpdateRoleResponses];
+
+export type DuplicateRoleData = {
+    body: CopyRole;
+    headers: {
+        /**
+         * Current record version
+         */
+        'If-Match': string;
+        /**
+         * Obtain from GET /api/v1/auth/csrf using the same cookie session.
+         */
+        'X-CSRF': string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/roles/{id}/duplicate';
+};
+
+export type DuplicateRoleErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Precondition Failed
+     */
+    412: ProblemDetails;
+};
+
+export type DuplicateRoleError = DuplicateRoleErrors[keyof DuplicateRoleErrors];
+
+export type DuplicateRoleResponses = {
+    /**
+     * OK
+     */
+    200: Saved;
+};
+
+export type DuplicateRoleResponse = DuplicateRoleResponses[keyof DuplicateRoleResponses];
+
+export type GetMembersData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: {
+        Page?: number | string;
+        PageSize?: number | string;
+        Search?: string;
+        SortBy?: string;
+        SortDirection?: string;
+    };
+    url: '/api/v1/roles/{id}/members';
+};
+
+export type GetMembersErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Precondition Failed
+     */
+    412: ProblemDetails;
+};
+
+export type GetMembersError = GetMembersErrors[keyof GetMembersErrors];
+
+export type GetMembersResponses = {
+    /**
+     * OK
+     */
+    200: PageResultOfUserView;
+};
+
+export type GetMembersResponse = GetMembersResponses[keyof GetMembersResponses];
+
+export type UpdateMembersData = {
+    body: MembersEdit;
+    headers: {
+        /**
+         * Current record version
+         */
+        'If-Match': string;
+        /**
+         * Obtain from GET /api/v1/auth/csrf using the same cookie session.
+         */
+        'X-CSRF': string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/roles/{id}/members';
+};
+
+export type UpdateMembersErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Precondition Failed
+     */
+    412: ProblemDetails;
+};
+
+export type UpdateMembersError = UpdateMembersErrors[keyof UpdateMembersErrors];
+
+export type UpdateMembersResponses = {
+    /**
+     * OK
+     */
+    200: Saved;
+};
+
+export type UpdateMembersResponse = UpdateMembersResponses[keyof UpdateMembersResponses];
+
+export type GetHistoryData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: {
+        Page?: number | string;
+        PageSize?: number | string;
+        Search?: string;
+        SortBy?: string;
+        SortDirection?: string;
+    };
+    url: '/api/v1/roles/{id}/history';
+};
+
+export type GetHistoryErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Precondition Failed
+     */
+    412: ProblemDetails;
+};
+
+export type GetHistoryError = GetHistoryErrors[keyof GetHistoryErrors];
+
+export type GetHistoryResponses = {
+    /**
+     * OK
+     */
+    200: PageResultOfHistoryEntry;
+};
+
+export type GetHistoryResponse = GetHistoryResponses[keyof GetHistoryResponses];
+
+export type ListCompaniesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        Page?: number | string;
+        PageSize?: number | string;
+        Search?: string;
+        SortBy?: string;
+        SortDirection?: string;
+    };
+    url: '/api/v1/companies';
+};
+
+export type ListCompaniesErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Precondition Failed
+     */
+    412: ProblemDetails;
+};
+
+export type ListCompaniesError = ListCompaniesErrors[keyof ListCompaniesErrors];
+
+export type ListCompaniesResponses = {
+    /**
+     * OK
+     */
+    200: PageResultOfChoice;
+};
+
+export type ListCompaniesResponse = ListCompaniesResponses[keyof ListCompaniesResponses];
+
+export type ListCategoriesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        Page?: number | string;
+        PageSize?: number | string;
+        Search?: string;
+        SortBy?: string;
+        SortDirection?: string;
+        active?: boolean;
+    };
+    url: '/api/v1/categories';
+};
+
+export type ListCategoriesErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Precondition Failed
+     */
+    412: ProblemDetails;
+};
+
+export type ListCategoriesError = ListCategoriesErrors[keyof ListCategoriesErrors];
+
+export type ListCategoriesResponses = {
+    /**
+     * OK
+     */
+    200: PageResultOfChoice;
+};
+
+export type ListCategoriesResponse = ListCategoriesResponses[keyof ListCategoriesResponses];

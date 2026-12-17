@@ -1,3 +1,6 @@
+import { Users, Roles } from './features/admin/Lists'
+import { UserDetail } from './features/admin/UserDetail'
+import { RoleDetail } from './features/admin/RoleDetail'
 import { useState, type FormEvent } from 'react'
 import { Navigate, Route, Routes, Link } from 'react-router'
 import { changePassword, getCsrf, login, logout, type Account, type Config } from './api/generated'
@@ -78,6 +81,13 @@ export function App({ config, account }: { config: Config; account?: Account }) 
         <Route path="/sign-in" element={<CredentialsForm config={config} />} />
         <Route path="*" element={<Navigate to="/sign-in" replace />} />
       </> : <>
+        {account.menu.includes('Admin') && <>
+          <Route path="/admin" element={<Navigate to="/admin/users" replace />} />
+          <Route path="/admin/users" element={<Users />} />
+          <Route path="/admin/users/:id" element={<UserDetail config={config} account={account} />} />
+          <Route path="/admin/roles" element={<Roles />} />
+          <Route path="/admin/roles/:id" element={<RoleDetail />} />
+        </>}
         <Route path="/change-password" element={<>
           <CredentialsForm account={account} config={config} />
           {account.mustChangePassword && <div><Button onClick={signOut}>Sign out</Button></div>}
@@ -89,7 +99,7 @@ export function App({ config, account }: { config: Config; account?: Account }) 
           </PageHeader>
           <div className="max-520"><Card>
             <h2>{account.name}</h2>
-            <div className="sub">{account.menu.length ? 'No modules are available yet.' : 'Contact your administrator for access.'}</div>
+            <div className="sub">{account.menu.includes('Admin') ? <Link className="sub" to="/admin/users">Manage users and roles</Link> : 'Contact your administrator for access.'}</div>
           </Card></div>
         </>} />
       </>}

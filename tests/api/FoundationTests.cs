@@ -6,6 +6,7 @@ using Npgsql;
 using Xunit;
 using static Database;
 
+[Collection("Foundation")]
 public class FoundationTests
 {
     static string RandomSecret() => Convert.ToHexString(RandomNumberGenerator.GetBytes(24));

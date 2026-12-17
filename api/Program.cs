@@ -25,6 +25,7 @@ if (args.Contains("seed"))
     return;
 }
 
+builder.Services.AddScoped<AdminStore>();
 builder.Services.AddSingleton(db);
 builder.Services.AddSingleton(security);
 builder.Services.AddSingleton<ICredentials>(credentials);
@@ -34,9 +35,12 @@ builder.Services.AddOpenApi(options =>
 {
     options.AddOperationTransformer((operation, context, _) =>
     {
-        if (context.Description.HttpMethod == "POST")
+        if (context.Description.HttpMethod is "POST" or "PUT" or "DELETE")
         {
             operation.Parameters ??= [];
+            if (context.Description.RelativePath!.Contains("{id"))
+                operation.Parameters.Add(new OpenApiParameter { Name="If-Match", In=ParameterLocation.Header, Required=true,
+                    Description="Current record version", Schema=new OpenApiSchema { Type=JsonSchemaType.String } });
             operation.Parameters.Add(new OpenApiParameter
             {
                 Name = "X-CSRF", In = ParameterLocation.Header, Required = true,
@@ -109,6 +113,8 @@ group.MapPost("/auth/logout", (HttpContext c, Accounts accounts) => accounts.Log
     .WithName("Logout").Produces(204).ProducesProblem(401).ProducesProblem(400);
 group.MapPost("/auth/change-password", (PasswordInput input, HttpContext c, Accounts accounts) => accounts.Change(input, c))
     .RequireRateLimiting("credentials").WithName("ChangePassword").Produces(204).ProducesProblem(401).ProducesValidationProblem().ProducesProblem(429);
+group.MapAdmin();
+app.MapFallbackToFile("/admin/{*path:nonfile}", "index.html");
 app.MapFallbackToFile("/", "index.html");
 app.MapFallbackToFile("/sign-in", "index.html");
 app.MapFallbackToFile("/change-password", "index.html");

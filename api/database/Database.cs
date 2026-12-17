@@ -45,6 +45,8 @@ public static class Database
             await Sql(connection, "INSERT INTO schema_migrations(id,checksum) VALUES(@id,@hash)", ("id", id), ("hash", Hash(sql))).ExecuteNonQueryAsync();
         }
         if (!names.Any(n => n.Contains(".migrations."))) throw new InvalidOperationException("Missing migrations.");
+        if (await Sql(connection,"SELECT NOT EXISTS (SELECT 1 FROM companies) AND NOT EXISTS (SELECT 1 FROM categories)").ExecuteScalarAsync() is true)
+            await Sql(connection,Read("EntityHub.seed.lookups.sql")).ExecuteNonQueryAsync();
         await transaction.CommitAsync();
     }
 

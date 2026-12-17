@@ -21,3 +21,22 @@ The application and test databases use separate login roles. Tests validate data
 ### Recovery
 
 For a failed initial migration PostgreSQL rolls the transaction back. Before subsequent schema work, take a verified backup. Recover an applied migration with a reviewed forward correction or restore to a separate database and verify before switching. Reverting source alone does not revert data. No automatic drop or reset is provided.
+
+## 002_access.sql · AR-01–AR-12, AR-14–AR-19, CT-01–CT-03, NV-02, NV-04
+
+| Table | Keys and constraints | Purpose |
+|---|---|---|
+| companies | UUID id, unique name | Read-only company lookup |
+| categories | UUID id, case-insensitive unique name, active flag, version and dates | Category lookup. Inactive entries retain existing grants. |
+| role_access_blocks | UUID id, role_id, unique position per role | Persistent all_companies, all_categories and edit_profile flags |
+| role_access_block_companies | Block and company composite key | Explicit company selection. Restricts company deletion. |
+| role_access_block_categories | Block and category composite key | Explicit category selection. Restricts category deletion. |
+| role_history | Identity id, role UUID, actor FK, time, action and JSON snapshots | Append-only membership and role changes. Role UUID survives deletion. |
+
+The migration grants the database-specific runtime role access to the new tables, user creation and editing, role management and membership changes. It cannot set the reserved system key. The migration runner loads the fictional lookup seed when both lookup tables are empty.
+
+Each ordinary role is saved atomically with one or more blocks. Each dimension is an explicit non-empty selection or an all flag. An inactive category can remain in its original block. That grant cannot expand to new companies or be copied into another role. All flags are evaluated at access time. The system role has implicit unrestricted access.
+
+All administration routes require current System administrator membership. Writes share a transaction lock, recheck the caller and verify an active administrator will remain before commit. Updates, resets, duplication and deletes require the current version in If-Match. Membership edits advance versions on both affected sides. Disabling a user or changing their password invalidates previous session versions. Role changes are evaluated on the next request.
+
+Back up the database before applying 002. Verify the archive. Roll back code separately from data. Do not drop access tables or replay the seed to undo live membership changes.

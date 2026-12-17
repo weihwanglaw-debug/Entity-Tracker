@@ -1,0 +1,90 @@
+import { test, expect } from '@playwright/test'
+import { pathToFileURL } from 'node:url'
+import { resolve } from 'node:path'
+import { randomUUID } from 'node:crypto'
+
+test('Admin screens and access workflow', async ({ page, context }) => {
+  test.setTimeout(90000)
+  const ref = await context.newPage()
+  await context.route('https://fonts.googleapis.com/**', route => route.abort())
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const link = (name: string) => page.getByRole('link', { name, exact: true })
+  const field = (name: string) => page.getByLabel(name, { exact: true })
+  const heading = (name: string) => page.getByRole('heading', { name, exact: true })
+  const compare = async (screen: string, controls: string[]) => {
+    await ref.goto(pathToFileURL(resolve('../design/reference/' + screen + '.html')).href)
+    for (const width of [1360, 1024, 1440]) {
+      const viewport = { width, height: 900 }
+      await page.setViewportSize(viewport)
+      await ref.setViewportSize(viewport)
+      const styles = (el: Element) => {
+        const s = getComputedStyle(el)
+        return [s.backgroundColor,s.color,s.padding,s.fontSize,s.fontFamily,s.borderRadius,s.minHeight,s.gap]
+      }
+      for (const selector of ['.nav.on','.main','.top','.btn.p','h1',...controls]) {
+        expect(await page.locator(selector).first().evaluate(styles),selector).toEqual(await ref.locator(selector).first().evaluate(styles))
+      }
+      expect(await page.locator('[style]').evaluateAll(nodes => nodes.map(n => [n.tagName, n.className,n.getAttribute('style')]))).toEqual([])
+      const clip = { x: 0, y: 0, width: 232, height: 510 }
+      expect(await page.screenshot({ clip, caret: 'initial' })).toEqual(await ref.screenshot({ clip, caret: 'initial' }))
+      await ref.screenshot({ caret: 'initial', path: 'test-results/reference-' + screen + width + '.png', fullPage: true })
+      await page.screenshot({ caret: 'initial', path: 'test-results/admin-' + screen + width + '.png', fullPage: true })
+    }
+    await page.setViewportSize({ width: 1360, height: 900 })
+  }
+  await page.goto('/')
+  await field('Email').fill('browser@example.test')
+  await field('Password').fill(process.env.ENTITYHUB_BROWSER_PASSWORD!)
+  await button('Sign in').click()
+  await link('Admin').click()
+  await expect(heading('Users')).toBeVisible()
+  await expect(page.locator('td').first()).toBeVisible()
+  await compare('08-AdminUsers', ['.seg','.bar.card','th','.pill.ok','.pill.sub'])
+  await link('Roles and access').click()
+  await expect(page.getByText('Built in')).toBeVisible()
+  await compare('17-AdminRoles', ['.seg','.bar.card','th','.pill'])
+  await button('Add role').click()
+  const name = 'Review ' + randomUUID().slice(0,8)
+  await field('Role name').fill(name)
+  await field('Add company').selectOption({ index: 1 })
+  await page.getByLabel(/All categories/).check()
+  await field('Can edit company profile').check()
+  await button('Add block').click()
+  await field('Add company').last().selectOption({ index: 2 })
+  await field('Add category').selectOption({ label: 'Finance' })
+  await button('Save role').click()
+  await expect(heading(name)).toBeVisible()
+  await compare('18-AdminRoleDetail', ['.tabs','.sec','.fg','.chip','.check-row'])
+  await link('Roles and access').click()
+  await link('Users').click()
+  await button('Add user').click()
+  await field('Name').fill(name)
+  await field('Email').fill(randomUUID() + '@example.test')
+  await page.locator('input[type=password]').fill(randomUUID())
+  await field('Add a role').selectOption({ label: name })
+  await button('Save').click()
+  await expect(button('Disable user')).toBeVisible()
+  await expect(page.locator('tbody tr')).toHaveCount(2)
+  await compare('16-AdminUserDetail', ['.grid','.card','.f','th'])
+  await button('Disable user').click()
+  await button('Disable').click()
+  await expect(button('Reactivate user')).toBeVisible()
+  await button('Reactivate user').click()
+  await button('Reactivate').click()
+  await expect(button('Disable user')).toBeVisible()
+  await link('Users').click()
+  await link('Roles and access').click()
+  await field('Search roles').fill(name)
+  await page.getByRole('row').filter({ hasText: name }).getByText('Open').click()
+  await expect(button('Delete role')).toBeDisabled()
+  await link('Users (1)').click()
+  await page.getByRole('button', { name: /Remove Review/ }).click()
+  await button('Save members').click()
+  await expect(link('Users (0)')).toBeVisible()
+  await link('History').click()
+  await expect(page.getByText('Member removed')).toBeVisible()
+  await link('Access').click()
+  await button('Delete role').click()
+  await button('Delete').click()
+  await expect(heading('Roles and access')).toBeVisible()
+})
