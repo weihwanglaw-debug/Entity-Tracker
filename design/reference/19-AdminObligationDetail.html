@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Master lists: reminder type detail</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<div class="app"><nav class="side"><div class="logo">Entity Tracker</div><a class="nav" href="#">Dashboard</a><a class="nav" href="#">Companies</a><a class="nav" href="#">People</a><a class="nav" href="#">Compliance</a><a class="nav" href="#">Alerts</a><a class="nav" href="#">Documents</a><a class="nav" href="#">Reports</a><a class="nav on" href="#">Master lists</a><a class="nav" href="#">Admin</a></nav><div class="main">
+<div class="sub">Reminder types / Standard yearly filing</div><div class="top"><div><h1>Standard yearly filing</h1><div class="sub"></div></div><div class="a"><button class="btn">Cancel</button><button class="btn p">Save</button></div></div><div class="card"><h2>Basics</h2><div class="fg"><label class="f">Name (required)<input value="Standard yearly filing" placeholder=""></label><label class="f">Status<select><option>Active</option><option>Inactive</option></select></label><label class="f">Description<input value="" placeholder="[Optional]"></label></div></div><div><div class="row mb-8"><h2 class="m-0">Reminder steps (required)</h2><button class="btn">Add step</button></div><div class="tw"><table><thead><tr><th>Starts (days before due)</th><th>Repeats every (days)</th><th></th></tr></thead><tbody><tr><td><input class="input-xs" value="60" aria-label="Starts"></td><td><input class="input-xs" value="14" aria-label="Repeats"></td><td><button class="btn">Remove</button></td></tr><tr><td><input class="input-xs" value="14" aria-label="Starts"></td><td><input class="input-xs" value="3" aria-label="Repeats"></td><td><button class="btn">Remove</button></td></tr><tr><td><input class="input-xs" value="3" aria-label="Starts"></td><td><input class="input-xs" value="1" aria-label="Repeats"></td><td><button class="btn">Remove</button></td></tr></tbody></table></div><div class="hint mt-6">Steps count from the due date, so they work for every task and every year.</div></div><div class="card"><h2>When overdue</h2><div class="fg"><label class="f">Repeat<select><option>Every day</option><option>Every 2 days</option><option>Every week</option></select></label><label class="f">Escalate after (days overdue)<input value="3" placeholder=""></label></div><div class="hint mt-8">Which roles receive reminders and which roles are escalated to are chosen on each task, not here.</div></div><div class="card"><h2>Used by</h2><div class="sub">12 open tasks use this reminder type. Saving changes updates their remaining reminders.</div></div>
+</div></div>
+
+</body>
+</html>

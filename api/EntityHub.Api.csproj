@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
+    <PackageReference Include="Npgsql" Version="10.0.4" />
+    <EmbeddedResource Include="../database/migrations/*.sql" LogicalName="EntityHub.migrations.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../database/seed/*.sql" LogicalName="EntityHub.seed.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

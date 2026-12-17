@@ -1,0 +1,37 @@
+{
+  "name": "entityhub-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src && node ../scripts/check-ui.mjs",
+    "generate": "openapi-ts -i ../openapi/entityhub-v1.json -o src/api/generated",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-router": "^7.13.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@hey-api/openapi-ts": "^0.99.0",
+    "@playwright/test": "^1.58.0",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8",
+    "vite": "^8.4.4"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.2",
+    "js-yaml": "4.3.3",
+    "semver@7": "7.8.6"
+  }
+}

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin: user detail</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<div class="app"><nav class="side"><div class="logo">Entity Tracker</div><a class="nav" href="#">Dashboard</a><a class="nav" href="#">Companies</a><a class="nav" href="#">People</a><a class="nav" href="#">Compliance</a><a class="nav" href="#">Alerts</a><a class="nav" href="#">Documents</a><a class="nav" href="#">Reports</a><a class="nav" href="#">Master lists</a><a class="nav on" href="#">Admin</a></nav><div class="main">
+<div class="sub">Users / [User A]</div><div class="top"><div><h1>[User A] <span class="pill ok">Active</span></h1><div class="sub"></div></div><div class="a"><button class="btn">Disable user</button><button class="btn p">Save</button></div></div><div class="grid grid-340"><div class="card"><h2>Profile</h2><div class="stack-14"><label class="f">Name<input value="[User A]" placeholder=""></label><label class="f">Email<input value="" placeholder="[email]"></label><label class="f">Status<select><option>Active</option><option>Disabled</option></select></label></div></div><div class="card"><h2>Roles</h2><div class="bar mb-12"><span class="chip">Compliance Team A ×</span> <span class="chip">Delta Team ×</span> </div><label class="f">Add a role<select><option>Select role</option><option>Group Finance</option><option>Management</option></select></label><div class="hint mt-10">Access is the combination of all roles. Removing a role removes its access immediately.</div></div></div><div><h2>What this user can access</h2><div class="tw"><table><thead><tr><th>Company</th><th>Categories</th><th>Can edit company profile</th><th>Given by role</th></tr></thead><tbody><tr><td>Alpha Holdings Pte Ltd</td><td>All categories</td><td>Yes</td><td>Compliance Team A</td></tr><tr><td>Beta Trading (HK) Ltd</td><td>Finance</td><td>No</td><td>Compliance Team A</td></tr><tr><td>Delta Logistics PT</td><td>All categories</td><td>No</td><td>Delta Team</td></tr></tbody></table></div><div class="hint mt-8">Read only. It is worked out from the roles above. A category on a company means the user can view and edit its tasks and documents.</div></div>
+</div></div>
+
+</body>
+</html>

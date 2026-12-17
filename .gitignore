@@ -1,0 +1,22 @@
+# Archived prototypes, source exports and superseded instructions
+/files/
+/mockup screen*/
+/*.docx
+/*.pdf
+/SKILL.md
+/company-tracking-system-requirements.md
+.local/
+**/bin/
+**/obj/
+node_modules/
+dist/
+.env*
+*.user
+*.pfx
+*.key
+*.log
+test-results/
+playwright-report/
+.vs/
+.vscode/
+*.tsbuildinfo
