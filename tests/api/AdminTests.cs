@@ -41,6 +41,14 @@ public class AdminTests
         const string email = "browser@example.test";
         Assert.Equal(HttpStatusCode.NoContent, (await Send(admin, "POST", "auth/login",
             new LoginInput(email, Environment.GetEnvironmentVariable("ENTITYHUB_BROWSER_PASSWORD")!))).StatusCode);
+        var brand = await Get<Branding>(admin, "system-settings");
+        var update = new BrandingEdit(brand.ProductName, brand.CompanyName, null, false);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await staff.GetAsync("/api/v1/auth/me/access", Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await staff.GetAsync("/api/v1/system-settings", Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.PreconditionFailed, (await Send(admin, "PUT", "system-settings", update, brand.Version - 1)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Send(admin, "PUT", "system-settings", update with { ProductName = " " }, brand.Version)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Send(admin, "PUT", "system-settings", update with { Logo = "PHN2Zy8+" }, brand.Version)).StatusCode);
+        Assert.Equal(brand.ProductName, (await Get<Config>(staff, "app-config")).ProductName);
         var adminUser = (await Get<PageResult<UserView>>(admin, "users?search=" + email)).Items.Single();
         var builtin = await Get<RoleView>(admin, "roles/" + adminUser.Roles.Single());
         var root = "roles/" + builtin.Id;
@@ -81,6 +89,13 @@ public class AdminTests
         Assert.Equal(HttpStatusCode.PreconditionFailed, (await Send(admin, "PUT", rolePath, edit, current.Version - 1)).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await Send(staff, "POST", "auth/login", login)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await staff.GetAsync("/api/v1/users", Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Send(staff, "PUT", "system-settings", update, brand.Version)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await staff.GetAsync("/api/v1/system-settings", Token)).StatusCode);
+        var mine = await Get<PersonalAccess>(staff, "auth/me/access");
+        Assert.Equal(2, mine.Grants.Length);
+        Assert.All(mine.Firms, firm => Assert.True(firm.Id == a || firm.Id == b));
+        Assert.All(mine.Groups, category => Assert.True(category.Id == finance || category.Id == legal));
+        Assert.DoesNotContain("Users and roles", (await Get<Account>(staff, "auth/me")).Menu);
         var scope = await AccessEngine.Load(db, user);
         Assert.False(scope.CanAccessCategory(a, finance));
         Assert.True(scope.CanAccessItem(b, [finance, legal]));
@@ -139,6 +154,8 @@ public class AdminTests
         await SavedId(await Send(admin, "PUT", "roles/" + all + "/members", new MembersEdit([]), everyone.Version));
         Assert.False((await AccessEngine.Load(db, user)).CanAccessItem(b, [finance, legal]));
         Assert.Empty((await Get<Account>(staff, "auth/me")).Menu);
+        Assert.False((await Get<Account>(staff, "auth/me")).HasRoles);
+        Assert.Empty((await Get<PersonalAccess>(staff, "auth/me/access")).Grants);
         Assert.True((await Get<PageResult<HistoryEntry>>(admin, rolePath + "/history")).Total >= 3);
         var noRoles = await Get<UserView>(admin, userPath);
         await SavedId(await Send(admin, "PUT", userPath, body with { Roles = [builtin.Id] }, noRoles.Version));

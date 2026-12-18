@@ -1,9 +1,11 @@
+import { useUnsaved, sameIds, useModal } from '../../components/Modal'
+import { AccessSummary } from '../account/Account'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import * as api from '../../api/generated'
 import { Button, Card, FieldMessage, FormField, PageHeader } from '../../components/ui'
-import { DataTable, Dialog, Selection, StatusPill } from '../../components/admin'
-import { categories, companies, headers, label, roles, useAction, useData } from './data'
+import { Dialog, Selection, StatusPill } from '../../components/admin'
+import { categories, companies, headers, roles, useAction, useData } from './data'
 
 async function load(id: string) {
   const options = { path: { id }, throwOnError: true } as const
@@ -28,11 +30,30 @@ function Editor({ user, grants, available, firms, groups, config, account }: Pro
   const [enabled, setEnabled] = useState(user?.enabled ?? true)
   const [assigned, setAssigned] = useState(user?.roles ?? [])
   const [password, setPassword] = useState('')
-  const [dialog, show] = useState<'disable' | 'reset'>()
+  const [reset, show] = useState(false)
+  const modal = useModal()
   const action = useAction()
   const confirm = useAction()
   const title = user?.name ?? 'Add user'
-  const dirty = assigned.join() !== user?.roles.join()
+  const dirty = !sameIds(assigned, user?.roles ?? []) || name !== (user?.name ?? '') ||
+    email !== (user?.email ?? '') || enabled !== (user?.enabled ?? true) || (!user && !!password)
+  useUnsaved(dirty || (reset && !!password))
+  function discardEdits() {
+    setName(user?.name ?? '')
+    setEmail(user?.email ?? '')
+    setAssigned(user?.roles ?? [])
+    setEnabled(user?.enabled ?? true)
+  }
+  async function changeStatus() {
+    if (!user || !(await modal.leave())) return
+    discardEdits()
+    const verb = user.enabled ? 'Disable' : 'Reactivate'
+    if (!await modal.confirm({ title: verb + ' ' + user.name + '?', action: verb + ' user', kind: 'warn',
+      body: user.enabled ? 'They will lose access immediately. You can reactivate them later.' : 'They will regain access through their assigned roles.' })) return
+    await api.updateUser({ path: { id: user.id }, headers: await headers(user.version), throwOnError: true,
+      body: { name: user.name, email: user.email, roles: user.roles, enabled: !user.enabled } })
+    action.saved(user.enabled ? 'User disabled' : 'User reactivated')
+  }
   const passwordField = <FormField label={user ? 'New password' : 'Initial password'}>
     <input type="password" required autoComplete="new-password" value={password} minLength={Number(config.minimumLength)}
       maxLength={Number(config.maximumLength)} onChange={e => setPassword(e.target.value)} />
@@ -43,46 +64,38 @@ function Editor({ user, grants, available, firms, groups, config, account }: Pro
     const options = { headers: await headers(user?.version), throwOnError: true } as const
     const result = user ? await api.updateUser({ ...options, path: { id: user.id }, body })
       : await api.createUser({ ...options, body: { ...body, password } })
-    window.location.assign('/admin/users/' + result.data.id)
+    action.saved(user ? 'User updated' : 'User created', '/admin/users/' + result.data.id)
   }
   return <>
     <div className="sub"><Link className="sub" to="/admin/users">Users</Link> / {title}</div>
     <PageHeader title={<>{title} {user && <StatusPill status={user.status!} />}</>}>
-      {user && user.email !== account.email && <Button onClick={() => show('reset')}>Reset password</Button>}
-      {user && <Button onClick={() => show('disable')}>{user.enabled ? 'Disable' : 'Reactivate'} user</Button>}
+      {user && user.email !== account.email && <Button onClick={async () => { if (await modal.leave()) { discardEdits(); show(true) } }}>Reset password</Button>}
+      {user && <Button onClick={() => action.run(changeStatus)}>{user.enabled ? 'Disable' : 'Reactivate'} user</Button>}
       <Button primary disabled={action.busy} onClick={() => action.run(save)}>Save</Button>
     </PageHeader>
-    <FieldMessage message={action.error} />
+
     <div className="grid grid-340">
       <Card><h2>Profile</h2><div className="stack-14">
         <FormField label="Name"><input required value={name} onChange={e => setName(e.target.value)} /></FormField>
+        {action.field === 'name' && <FieldMessage message={action.error} />}
         <FormField label="Email"><input required type="email" value={email} onChange={e => setEmail(e.target.value)} /></FormField>
+        {action.field === 'email' && <FieldMessage message={action.error} />}
         <FormField label="Status"><select value={enabled ? 'Active' : 'Disabled'} onChange={e => setEnabled(e.target.value === 'Active')}>
           <option>Active</option><option>Disabled</option></select></FormField>
         {!user && passwordField}
+        {!['name','email'].includes(action.field) && <FieldMessage message={action.error} />}
       </div></Card>
       <Card><h2>Roles</h2><Selection label="Add a role" options={available} selected={assigned} change={setAssigned} />
         <div className="hint mt-12">Saving removes access from unassigned roles immediately.</div>
       </Card>
     </div>
     <div><h2>What this user can access</h2>
-    <DataTable columns={['Company', 'Categories', 'Can edit company profile', 'Given by role']}>
-      {grants.flatMap(({ block, role, roleId }) => (block.allCompanies ? ['all'] : block.companies).map(company =>
-        <tr key={roleId + block.id + company}><td>{company === 'all' ? 'All companies' : label(firms, company)}</td>
-          <td>{block.allCategories ? 'All categories' : block.categories.map(id => label(groups, id)).join(', ')}</td>
-          <td>{block.editProfile ? 'Yes' : 'No'}</td><td>{role}</td></tr>))}
-      {!grants.length && <tr><td colSpan={4}>No current company access.</td></tr>}
-    </DataTable>
+    <AccessSummary grants={grants} firms={firms} groups={groups} />
     <div className="hint mt-8">{dirty || enabled !== user?.enabled ? 'Save to update this access summary.' : 'Read only. Access combines all assigned roles.'}</div></div>
-    {dialog && user && <Dialog {...confirm} title={dialog === 'reset' ? 'Reset password' : user.enabled ? 'Disable user' : 'Reactivate user'}
-      action={dialog === 'reset' ? 'Reset password' : user.enabled ? 'Disable' : 'Reactivate'}
-      cancel={() => { setPassword(''); show(undefined) }} confirm={() => confirm.run(async () => {
-        const options = { path: { id: user.id }, headers: await headers(user.version), throwOnError: true } as const
-        if (dialog === 'reset') await api.resetPassword({ ...options, body: { password } })
-        else await api.updateUser({ ...options, body: { name: user.name, email: user.email, roles: user.roles, enabled: !user.enabled } })
-        window.location.reload()
-      })}>
-      {dialog === 'reset' ? passwordField : <div>Change the sign-in status for {user.name}? Unsaved edits will be discarded.</div>}
-    </Dialog>}
+    {reset && user && <Dialog {...confirm} title="Reset password" action="Reset password"
+      cancel={() => { setPassword(''); show(false) }} confirm={() => confirm.run(async () => {
+        await api.resetPassword({ path: { id: user.id }, headers: await headers(user.version), throwOnError: true, body: { password } })
+        confirm.saved('Password reset')
+      })}>{passwordField}</Dialog>}
   </>
 }

@@ -17,13 +17,15 @@ public static class SessionAccess
               AND s.last_seen>now()-@idle
             RETURNING u.id,u.name,u.email,u.must_change_password,
               EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id=ur.role_id
-                      WHERE ur.user_id=u.id AND r.system_key='system_admin')
+                      WHERE ur.user_id=u.id AND r.system_key='system_admin'),
+              EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id=u.id)
             """, ("hash", Hash(context.Principal!.FindFirstValue("session")!)),
             ("idle", TimeSpan.FromMinutes(settings.IdleMinutes))).ExecuteReaderAsync();
         if (!await reader.ReadAsync()) { context.RejectPrincipal(); return; }
         var identity = (ClaimsIdentity)context.Principal!.Identity!;
         identity.AddClaim(new(ClaimTypes.Name, reader.GetString(1)));
         identity.AddClaim(new(ClaimTypes.Email, reader.GetString(2)));
+        if (reader.GetBoolean(5)) identity.AddClaim(new("assigned","yes"));
         if (reader.GetBoolean(3)) identity.AddClaim(new("change", "required"));
         else if (reader.GetBoolean(4)) identity.AddClaim(new(ClaimTypes.Role, "system_admin"));
     }

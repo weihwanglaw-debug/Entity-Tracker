@@ -38,7 +38,7 @@ builder.Services.AddOpenApi(options =>
         if (context.Description.HttpMethod is "POST" or "PUT" or "DELETE")
         {
             operation.Parameters ??= [];
-            if (context.Description.RelativePath!.Contains("{id"))
+            if (context.Description.RelativePath!.Contains("{id") || context.Description.HttpMethod == "PUT")
                 operation.Parameters.Add(new OpenApiParameter { Name="If-Match", In=ParameterLocation.Header, Required=true,
                     Description="Current record version", Schema=new OpenApiSchema { Type=JsonSchemaType.String } });
             operation.Parameters.Add(new OpenApiParameter
@@ -102,7 +102,12 @@ app.Use(async (context, next) =>
     await next();
 });
 var group = app.MapGroup("/api/v1").RequireAuthorization();
-group.MapGet("/app-config", () => new Config(config["ProductName"]!, security.MinimumLength, security.MaximumLength))
+group.MapGet("/app-config", async (NpgsqlDataSource source) =>
+{
+    await using var connection = await source.OpenConnectionAsync();
+    var brand = await SystemBrand.Read(connection);
+    return new Config(brand.ProductName, security.MinimumLength, security.MaximumLength, brand.CompanyName, brand.HasLogo, brand.Version);
+})
     .AllowAnonymous().WithName("AppConfig");
 group.MapGet("/auth/csrf", (HttpContext c, IAntiforgery csrf) => new Csrf(csrf.GetAndStoreTokens(c).RequestToken!))
     .AllowAnonymous().WithName("GetCsrf");
@@ -113,7 +118,11 @@ group.MapPost("/auth/logout", (HttpContext c, Accounts accounts) => accounts.Log
     .WithName("Logout").Produces(204).ProducesProblem(401).ProducesProblem(400);
 group.MapPost("/auth/change-password", (PasswordInput input, HttpContext c, Accounts accounts) => accounts.Change(input, c))
     .RequireRateLimiting("credentials").WithName("ChangePassword").Produces(204).ProducesProblem(401).ProducesValidationProblem().ProducesProblem(429);
+group.MapGet("/auth/me/access", SystemBrand.Personal).WithName("MyAccess").ProducesProblem(401);
+group.MapGet("/branding/logo", SystemBrand.Logo).AllowAnonymous().WithName("BrandLogo").Produces(200,contentType:"image/png").ProducesProblem(404);
 group.MapAdmin();
+app.MapFallbackToFile("/settings", "index.html");
+app.MapFallbackToFile("/account", "index.html");
 app.MapFallbackToFile("/admin/{*path:nonfile}", "index.html");
 app.MapFallbackToFile("/", "index.html");
 app.MapFallbackToFile("/sign-in", "index.html");

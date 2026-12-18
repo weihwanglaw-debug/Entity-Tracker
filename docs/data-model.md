@@ -1,4 +1,4 @@
-# Entity Tracker data model
+# EntityHub data model
 
 ## 001_foundation.sql · AR-13, AR-18, AR-19, NV-04
 
@@ -40,3 +40,13 @@ Each ordinary role is saved atomically with one or more blocks. Each dimension i
 All administration routes require current System administrator membership. Writes share a transaction lock, recheck the caller and verify an active administrator will remain before commit. Updates, resets, duplication and deletes require the current version in If-Match. Membership edits advance versions on both affected sides. Disabling a user or changing their password invalidates previous session versions. Role changes are evaluated on the next request.
 
 Back up the database before applying 002. Verify the archive. Roll back code separately from data. Do not drop access tables or replay the seed to undo live membership changes.
+
+## 003_system_settings.sql · AR-13, NV-01–NV-04, UI-03
+
+The singleton system_settings row has a fixed UUID, a required system_name (80 characters maximum), optional company_name (120 characters maximum), logo_data and logo_content_type, version, updated_at and an updated_by user reference. The migration supplies the initial name. It leaves existing users, credentials, grants and sessions untouched. The runtime role receives SELECT and UPDATE only.
+
+GET /api/v1/app-config and GET /api/v1/branding/logo supply public branding for sign-in. GET and PUT /api/v1/system-settings require System administrator access. Writes require CSRF protection and If-Match. They increment the version and record activity without storing image bytes in the audit log. The browser converts images to PNG with a longest edge of 384 pixels or less. The server validates the PNG and limits it to 512 × 512 pixels and 1 MiB.
+
+GET /api/v1/auth/me/access resolves role grants for the current user only. Explicit company and category IDs are resolved to names. All selections remain dynamic. No copy of the grants is stored.
+
+Back up and verify the database before migration. To undo a branding edit, restore the previous values in System settings. For schema recovery follow the recovery procedure above.

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Message dialogs</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<div class="main"><div><h1>Message dialogs</h1><div class="sub">One pattern for every notice and decision in the system. Each box below stands for the screen behind the dialog.</div></div><div class="grid grid-340"><div class="stack-14"><div><h2 class="m-0">A. Success notice</h2><div class="sub">One button. Closes by itself after a few seconds if no one clicks.</div></div><div class="stage"><div class="scrim scrim--center"><div class="dlg dlg--sm dlg--ok" role="alertdialog" aria-modal="true" aria-labelledby="t-a" aria-describedby="d-a">
+<div class="modal__kind modal__kind--ok">Saved</div>
+<h2 class="m-0" id="t-a">Role updated</h2>
+<div class="modal__body" id="d-a">Compliance Team A was saved.</div>
+<div class="actions-end"><button class="btn p" type="button">OK</button></div></div></div></div></div><div class="stack-14"><div><h2 class="m-0">B. Error notice</h2><div class="sub">Something failed. Lists what to fix. Never closes by itself.</div></div><div class="stage"><div class="scrim scrim--center"><div class="dlg dlg--sm dlg--err" role="alertdialog" aria-modal="true" aria-labelledby="t-b" aria-describedby="d-b">
+<div class="modal__kind modal__kind--err">Could not save</div>
+<h2 class="m-0" id="t-b">The role was not saved</h2>
+<div class="modal__body" id="d-b">Fix the following and try again.</div><ul class="modal__list"><li>Role name is required</li><li>Add at least one access block</li></ul>
+<div class="actions-end"><button class="btn p" type="button">OK</button></div></div></div></div></div><div class="stack-14"><div><h2 class="m-0">C. Warning notice</h2><div class="sub">An action is not allowed, with the reason.</div></div><div class="stage"><div class="scrim scrim--center"><div class="dlg dlg--sm dlg--warn" role="alertdialog" aria-modal="true" aria-labelledby="t-c" aria-describedby="d-c">
+<div class="modal__kind modal__kind--warn">Not allowed</div>
+<h2 class="m-0" id="t-c">This role still has users</h2>
+<div class="modal__body" id="d-c">A role with members cannot be deleted. Remove its 2 members first.</div>
+<div class="actions-end"><button class="btn p" type="button">OK</button></div></div></div></div></div><div class="stack-14"><div><h2 class="m-0">D. Confirm a decision</h2><div class="sub">Two buttons that name the action. Focus starts on the primary button.</div></div><div class="stage"><div class="scrim scrim--center"><div class="dlg dlg--sm dlg--info" role="alertdialog" aria-modal="true" aria-labelledby="t-d" aria-describedby="d-d">
+<div class="modal__kind modal__kind--info">Confirm</div>
+<h2 class="m-0" id="t-d">Disable [User A]?</h2>
+<div class="modal__body" id="d-d">They lose access immediately and stop receiving emails. You can reactivate them later.</div>
+<div class="actions-end"><button class="btn" type="button">Cancel</button><button class="btn p" type="button">Disable user</button></div></div></div></div></div><div class="stack-14"><div><h2 class="m-0">E. Confirm a destructive action</h2><div class="sub">Red confirm button. Focus starts on Cancel.</div></div><div class="stage"><div class="scrim scrim--center"><div class="dlg dlg--sm dlg--err" role="alertdialog" aria-modal="true" aria-labelledby="t-e" aria-describedby="d-e">
+<div class="modal__kind modal__kind--err">Confirm delete</div>
+<h2 class="m-0" id="t-e">Delete the category Finance?</h2>
+<div class="modal__body" id="d-e">This cannot be undone. Deleting is blocked while the category is in use.</div>
+<div class="actions-end"><button class="btn" type="button">Cancel</button><button class="btn danger" type="button">Delete category</button></div></div></div></div></div><div class="stack-14"><div><h2 class="m-0">F. Unsaved changes</h2><div class="sub">Two choices. Focus starts on Keep editing.</div></div><div class="stage"><div class="scrim scrim--center"><div class="dlg dlg--sm dlg--warn" role="alertdialog" aria-modal="true" aria-labelledby="t-f" aria-describedby="d-f">
+<div class="modal__kind modal__kind--warn">Unsaved changes</div>
+<h2 class="m-0" id="t-f">Unsaved changes</h2>
+<div class="modal__body" id="d-f">Leaving will discard your unsaved changes.</div>
+<div class="actions-end"><button class="btn" type="button">Keep editing</button><button class="btn danger" type="button">Discard</button></div></div></div></div></div><div class="stack-14"><div><h2 class="m-0">G. Changed by someone else</h2><div class="sub">Shown when the server rejects a stale edit.</div></div><div class="stage"><div class="scrim scrim--center"><div class="dlg dlg--sm dlg--warn" role="alertdialog" aria-modal="true" aria-labelledby="t-g" aria-describedby="d-g">
+<div class="modal__kind modal__kind--warn">Conflict</div>
+<h2 class="m-0" id="t-g">This record was changed</h2>
+<div class="modal__body" id="d-g">Another user saved it while you were editing. Reload to see the latest version. Your unsaved changes will be lost.</div>
+<div class="actions-end"><button class="btn" type="button">Cancel</button><button class="btn p" type="button">Reload latest</button></div></div></div></div></div><div class="stack-14"><div><h2 class="m-0">H. Session ended</h2><div class="sub">Shown when the server says the user is signed out.</div></div><div class="stage"><div class="scrim scrim--center"><div class="dlg dlg--sm dlg--info" role="alertdialog" aria-modal="true" aria-labelledby="t-h" aria-describedby="d-h">
+<div class="modal__kind modal__kind--info">Signed out</div>
+<h2 class="m-0" id="t-h">Your session has ended</h2>
+<div class="modal__body" id="d-h">Sign in again to continue.</div>
+<div class="actions-end"><button class="btn p" type="button">Sign in</button></div></div></div></div></div></div></div>
+</body>
+</html>

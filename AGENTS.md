@@ -7,7 +7,7 @@ An internal web system that keeps the records and documents of every company in 
 
 ## Sources of truth, in this order
 1. `docs/company-tracking-system-requirements.md`: the requirements, with IDs such as AR-04 or OB-06. If code and this file disagree, the requirements win.
-2. `design/reference/*.html` and `design/styles.css`: the screens to copy (index: `design/index.html`, 34 screens).
+2. `design/reference/*.html` and `design/styles.css`: the screens to copy (index: `design/index.html`, 34 original screens plus shared message examples).
 3. This file.
 
 If the sources conflict, or something is marked open, stop and ask. Do not guess. Put the requirement IDs in commit messages.
@@ -16,7 +16,8 @@ If the sources conflict, or something is marked open, stop and ask. Do not guess
 
 This root file and docs/company-tracking-system-requirements.md are canonical. The files/ export, root requirements duplicate and mockup exports are archived. Keep them out of Git.
 Use the root design directory and its stylesheet. Use native inputs and selects, with selects and removable chips for multiple choices. Do not build custom date pickers or multi-selects. No inline styles or colours outside tokens.
-Administrators set initial user passwords. Users change their own passwords. ProductName is configured once on the server.
+Administrators set initial user passwords. Users change their own passwords. Passwords are 6–128 characters without composition rules. Keep the system name in the single system_settings record. Use the public branding response for the title, authentication screens, sidebar and footer.
+System administrators see Users and roles and Master setup. Existing /admin routes keep their URLs. The signed-in name opens My account, which shows the user's own access and the change password action. Keep sign-out in the header. Use a compact icon rail on tablets and a drawer on phones.
 Inactive categories retain grants and cannot be newly selected. A role block reference prevents category deletion. Treat Certificate of Incorporation like any ordinary Active document type. Do not add a tracking column.
 
 ## Stack
@@ -44,7 +45,7 @@ Foundation (shell, routing, shared components, API, database, sign-in, tests), u
 - Tokens: `--bg #171E28`, `--bg2 #1B2530`, `--card #202B39`, `--raised #2D3C50`, `--line #405064`, `--tx #FFFFFF`, `--tx2 #AABBD0`, `--accent #E1EAF4`, `--cta #FF987D` (text on it is `--bg`), states `--ok`, `--warn`, `--err`.
 - The short class names (`.f`, `.fg`, `.a`, `.p`, `.on`, `.li`, `.sec`) come from the prototype. Wrap them in components; do not rename them.
 - Use real `<button>`, `<a>`, `<label>`. Never put click handlers on a `div` or `span`. Keep the focus outlines in section 15 of the stylesheet.
-- Dialogs render inside the main area (the scrim is positioned in `.main`), so the sidebar stays visible.
+- Keep form dialogs in the main area. Use ModalProvider and useModal for full-window messages, confirmations and choices following reference 38. Keep field errors beside the input. Use useUnsaved only for changed records. Offer Keep editing and Discard when leaving. Clean and reverted forms, explicit Cancel and successful saves need no warning. Browser exits use the browser's own prompt.
 - Task status steps are one component (`.steps`, `.step--done/now/todo`).
 - Names, dates and numbers in the reference screens are samples. Keep fake seed data in one folder. Never copy samples in as real data.
 - Each screen should match its reference at 1360 px wide. Compare in a browser if you have the tool.

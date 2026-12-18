@@ -22,6 +22,21 @@ export type Account = {
     email: string;
     mustChangePassword: boolean;
     menu: Array<string>;
+    hasRoles: boolean;
+};
+
+export type Branding = {
+    productName: string;
+    companyName: string;
+    hasLogo: boolean;
+    version: number | string;
+};
+
+export type BrandingEdit = {
+    productName: string;
+    companyName: string;
+    logo: null | string;
+    removeLogo: boolean;
 };
 
 export type Choice = {
@@ -34,6 +49,9 @@ export type Config = {
     productName: string;
     minimumLength: number | string;
     maximumLength: number | string;
+    companyName: string;
+    hasLogo: boolean;
+    version: number | string;
 };
 
 export type CopyRole = {
@@ -105,6 +123,12 @@ export type PasswordInput = {
 
 export type PasswordReset = {
     password: string;
+};
+
+export type PersonalAccess = {
+    grants: Array<Grant>;
+    firms: Array<Choice>;
+    groups: Array<Choice>;
 };
 
 export type ProblemDetails = {
@@ -324,6 +348,154 @@ export type ChangePasswordResponses = {
 };
 
 export type ChangePasswordResponse = ChangePasswordResponses[keyof ChangePasswordResponses];
+
+export type MyAccessData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/me/access';
+};
+
+export type MyAccessErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+};
+
+export type MyAccessError = MyAccessErrors[keyof MyAccessErrors];
+
+export type MyAccessResponses = {
+    /**
+     * OK
+     */
+    200: PersonalAccess;
+};
+
+export type MyAccessResponse = MyAccessResponses[keyof MyAccessResponses];
+
+export type BrandLogoData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/branding/logo';
+};
+
+export type BrandLogoErrors = {
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type BrandLogoError = BrandLogoErrors[keyof BrandLogoErrors];
+
+export type BrandLogoResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type GetSettingsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/system-settings';
+};
+
+export type GetSettingsErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Precondition Failed
+     */
+    412: ProblemDetails;
+};
+
+export type GetSettingsError = GetSettingsErrors[keyof GetSettingsErrors];
+
+export type GetSettingsResponses = {
+    /**
+     * OK
+     */
+    200: Branding;
+};
+
+export type GetSettingsResponse = GetSettingsResponses[keyof GetSettingsResponses];
+
+export type SaveSettingsData = {
+    body: BrandingEdit;
+    headers: {
+        /**
+         * Current record version
+         */
+        'If-Match': string;
+        /**
+         * Obtain from GET /api/v1/auth/csrf using the same cookie session.
+         */
+        'X-CSRF': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/system-settings';
+};
+
+export type SaveSettingsErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Precondition Failed
+     */
+    412: ProblemDetails;
+};
+
+export type SaveSettingsError = SaveSettingsErrors[keyof SaveSettingsErrors];
+
+export type SaveSettingsResponses = {
+    /**
+     * OK
+     */
+    200: Branding;
+};
+
+export type SaveSettingsResponse = SaveSettingsResponses[keyof SaveSettingsResponses];
 
 export type ListUsersData = {
     body?: never;

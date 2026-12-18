@@ -1,8 +1,9 @@
+import { sameIds, useModal, useUnsaved } from '../../components/Modal'
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 import * as api from '../../api/generated'
 import { Button, FieldMessage, FormField, PageHeader } from '../../components/ui'
-import { DataTable, Dialog, Selection, StatusPill } from '../../components/admin'
+import { DataTable, Selection, StatusPill } from '../../components/admin'
 import { all, categories, companies, date, headers, label, users, useAction, useData } from './data'
 import { Duplicate } from './Lists'
 
@@ -22,8 +23,9 @@ async function load(id: string) {
 type Details = Awaited<ReturnType<typeof load>>
 export function RoleDetail() {
   const { id } = useParams()
+  const { hash } = useLocation()
   const { data, error } = useData(load, id!)
-  return data ? <Editor key={id} {...data} /> : <div>{error || 'Loading role…'}</div>
+  return data ? <Editor key={id + hash} {...data} /> : <div>{error || 'Loading role…'}</div>
 }
 
 function AccessBlockEditor({ index, block, update, remove, firms, groups }: Pick<Details, 'firms' | 'groups'> & {
@@ -62,54 +64,65 @@ function snapshot(value: string | null, firms: api.Choice[], groups: api.Choice[
 }
 
 function Editor({ role, firms, groups, people, members, history }: Details) {
-  const [tab, setTab] = useState(location.hash === '#users' && role ? 'Users' : 'Access')
+  const tab = role && location.hash === '#users' ? 'Users' : role && location.hash === '#history' ? 'History' : 'Access'
   const [name, setName] = useState(role?.name ?? '')
   const [description, setDescription] = useState(role?.description ?? '')
   const [blocks, setBlocks] = useState(role?.blocks ?? [empty()])
   const [assigned, setAssigned] = useState(role?.users ?? [])
-  const [dialog, show] = useState<'copy' | 'delete'>()
+  const [copy, show] = useState(false)
+  const modal = useModal()
   const action = useAction()
-  const deletion = useAction()
   const title = role?.name ?? 'Add role'
-  const membershipChanged = assigned.join() !== role?.users.join()
-  const accessChanged = role && (name !== role.name || description !== role.description || JSON.stringify(blocks) !== JSON.stringify(role.blocks))
+  const canonical = (items: api.AccessBlock[]) => JSON.stringify(items.map(b =>
+    [b.allCompanies, [...b.companies].sort(), b.allCategories, [...b.categories].sort(), b.editProfile]))
+  const dirty = !sameIds(assigned, role?.users ?? []) || name !== (role?.name ?? '') ||
+    description !== (role?.description ?? '') || canonical(blocks) !== canonical(role?.blocks ?? [empty()])
+  useUnsaved(dirty)
+  function discardEdits() {
+    setName(role?.name ?? '')
+    setDescription(role?.description ?? '')
+    setBlocks(role?.blocks ?? [empty()])
+  }
+  async function remove() {
+    if (!role || !(await modal.leave())) return
+    discardEdits()
+    if (!await modal.confirm({ title: 'Delete ' + role.name + '?', kind: 'warn', danger: true, action: 'Delete role',
+      body: 'This cannot be undone. Role history will be retained.' })) return
+    await api.deleteRole({ path: { id: role.id }, headers: await headers(role.version), throwOnError: true })
+    action.saved('Role deleted', '/admin/roles')
+  }
   async function save() {
     const options = { headers: await headers(role?.version), throwOnError: true } as const
     if (tab === 'Users' && role) {
       await api.updateMembers({ ...options, path: { id: role.id }, body: { users: assigned } })
-      window.location.reload()
+      action.saved('Members updated')
     } else {
       const body = { name, description, blocks }
       const result = role ? await api.updateRole({ ...options, path: { id: role.id }, body })
         : await api.createRole({ ...options, body })
-      window.location.assign('/admin/roles/' + result.data.id)
+      action.saved(role ? 'Role updated' : 'Role created', '/admin/roles/' + result.data.id)
     }
   }
   return <>
     <div className="sub"><Link className="sub" to="/admin/roles">Roles and access</Link> / {title}</div>
     <PageHeader title={title}>
       {role && !role.builtIn && tab === 'Access' && <>
-        <Button onClick={() => show('copy')}>Duplicate role</Button>
-        <Button disabled={!!role.users.length} title={role.users.length ? 'Remove all members before deleting' : ''} onClick={() => show('delete')}>Delete role</Button>
+        <Button onClick={async () => { if (await modal.leave()) { discardEdits(); show(true) } }}>Duplicate role</Button>
+        <Button disabled={!!role.users.length} title={role.users.length ? 'Remove all members before deleting' : ''} onClick={() => action.run(remove)}>Delete role</Button>
       </>}
       {(tab === 'Users' || (tab === 'Access' && !role?.builtIn)) &&
         <Button primary disabled={action.busy} onClick={() => action.run(save)}>{tab === 'Users' ? 'Save members' : 'Save role'}</Button>}
     </PageHeader>
-    <FieldMessage message={action.error} />
+    {tab === 'Users' && <FieldMessage message={action.error} />}
     {role && <div className="tabs">{['Access', 'Users', 'History'].map(t =>
-      <a key={t} className={'tab' + (tab === t ? ' on' : '')} href={'#' + t.toLowerCase()} onClick={e => {
-        if ((tab === 'Access' && accessChanged) || (tab === 'Users' && membershipChanged)) {
-          e.preventDefault()
-          return
-        }
-        setTab(t)
-      }}>{t}{t === 'Users' && ' (' + members.length + ')'}</a>)}</div>}
-    {role && (accessChanged || membershipChanged) && <div className="hint">Save changes or <a className="sub" href={location.pathname}>discard edits</a> before switching tabs.</div>}
+      <Link key={t} className={'tab' + (tab === t ? ' on' : '')} to={'#' + t.toLowerCase()}>
+        {t}{t === 'Users' && ' (' + members.length + ')'}</Link>)}</div>}
     {tab === 'Access' && (role?.builtIn ? <div className="card">Full access to all companies, categories, profiles and administration. Manage membership in Users.</div> : <>
       <div className="fg">
         <FormField label="Role name"><input value={name} required onChange={e => setName(e.target.value)} /></FormField>
         <FormField label="Description"><input value={description} placeholder="Optional" onChange={e => setDescription(e.target.value)} /></FormField>
       </div>
+      {action.field === 'name' && <FieldMessage message={action.error} />}
       <div className="card card--inset"><strong>How access works</strong>
         <div className="li no-border-top">Each block pairs companies with categories. A category chosen for one company never applies to another company.</div>
         <div className="li">Having a category on a company allows viewing and editing its tasks and documents in that category.</div>
@@ -117,6 +130,7 @@ function Editor({ role, firms, groups, people, members, history }: Details) {
         <div className="li">Everyone with a block for a company can view its profile. Administration access comes only from the System administrator role.</div>
       </div>
       <div className="row"><h2 className="m-0">Access blocks</h2><Button onClick={() => setBlocks([...blocks, empty()])}>Add block</Button></div>
+      {action.field !== 'name' && <FieldMessage message={action.error} />}
       {blocks.map((block, i) => <AccessBlockEditor key={block.id ?? i} index={i + 1} block={block} firms={firms} groups={groups}
         remove={() => setBlocks(blocks.filter((_, j) => j !== i))}
         update={patch => setBlocks(blocks.map((b, j) => i === j ? { ...b, ...patch } : b))} />)}
@@ -137,11 +151,6 @@ function Editor({ role, firms, groups, people, members, history }: Details) {
         <td>{snapshot(entry.before, firms, groups)}</td><td>{snapshot(entry.after, firms, groups)}</td></tr>)}
       {!history.length && <tr><td colSpan={5}>No recorded changes.</td></tr>}
     </DataTable>}
-    {role && dialog === 'copy' && <Duplicate role={role} close={() => show(undefined)} />}
-    {role && dialog === 'delete' && <Dialog {...deletion} title="Delete role" action="Delete" cancel={() => show(undefined)}
-      confirm={() => deletion.run(async () => {
-        await api.deleteRole({ path: { id: role.id }, headers: await headers(role.version), throwOnError: true })
-        window.location.assign('/admin/roles')
-      })}>Delete {role.name}? Its history will be retained.</Dialog>}
+    {role && copy && <Duplicate role={role} close={() => show(false)} />}
   </>
 }

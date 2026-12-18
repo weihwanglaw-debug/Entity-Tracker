@@ -6,6 +6,9 @@ public static class AdminEndpoints
         group.ProducesProblem(401).ProducesProblem(403).ProducesProblem(404)
             .ProducesValidationProblem().ProducesProblem(409).ProducesProblem(412);
         group.AddEndpointFilter((context,next) => context.HttpContext.RequestServices.GetRequiredService<AdminStore>().Run(context,next));
+        group.MapGet("/system-settings",(AdminStore store) => store.GetSettings()).WithName("GetSettings");
+        group.MapPut("/system-settings",(AdminStore store,BrandingEdit edit) => store.SaveSettings(edit))
+            .WithMetadata(new Microsoft.AspNetCore.Mvc.RequestSizeLimitAttribute(1500000)).WithName("SaveSettings").Produces<Branding>();
         group.MapGet("/users",(AdminStore store,[AsParameters] ListQuery q, Guid? role,string? status) => store.ListUsers(q,role,status))
             .WithName("ListUsers").Produces<PageResult<UserView>>();
         group.MapGet("/users/{id:guid}",(AdminStore store,Guid id) => store.User(id)).WithName("GetUser").Produces<UserView>();

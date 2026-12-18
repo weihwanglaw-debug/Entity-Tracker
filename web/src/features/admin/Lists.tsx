@@ -1,3 +1,4 @@
+import { useUnsaved } from '../../components/Modal'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import * as api from '../../api/generated'
@@ -46,13 +47,13 @@ export function Users() {
 
 export function Duplicate({ role, close }: { role: api.RoleView; close: () => void }) {
   const [name, set] = useState(role.name + ' copy')
-  const navigate = useNavigate()
+  useUnsaved(name !== role.name + ' copy')
   const action = useAction()
   return <Dialog {...action} title="Duplicate role" action="Duplicate" cancel={close}
     confirm={() => action.run(async () => {
       const { data } = await api.duplicateRole({ path: { id: role.id }, headers: await headers(role.version), body: { name }, throwOnError: true })
       close()
-      navigate('/admin/roles/' + data.id)
+      action.saved('Role duplicated', '/admin/roles/' + data.id)
     })}>
     <FormField label="Role name"><input required value={name} onChange={e => set(e.target.value)} /></FormField>
     <div className="hint">Access blocks will be copied without members.</div>

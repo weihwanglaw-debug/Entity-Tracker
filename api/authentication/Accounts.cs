@@ -7,8 +7,8 @@ using static Database;
 
 public record LoginInput(string Email, string Password);
 public record PasswordInput(string CurrentPassword, string NewPassword);
-public record Account(string Name, string Email, bool MustChangePassword, string[] Menu);
-public record Config(string ProductName, int MinimumLength, int MaximumLength);
+public record Account(string Name, string Email, bool MustChangePassword, string[] Menu, bool HasRoles);
+public record Config(string ProductName, int MinimumLength, int MaximumLength, string CompanyName, bool HasLogo, long Version);
 public record Csrf(string Token);
 
 public sealed class Accounts(NpgsqlDataSource db, ICredentials credentials, Security settings)
@@ -16,7 +16,7 @@ public sealed class Accounts(NpgsqlDataSource db, ICredentials credentials, Secu
     readonly string dummy = credentials.Hash(Convert.ToHexString(RandomNumberGenerator.GetBytes(32)));
     public static Account Current(ClaimsPrincipal user) => new(user.Identity!.Name!, user.FindFirstValue(ClaimTypes.Email)!,
         user.HasClaim("change", "required"), SessionAccess.Admin(user) ?
-        ["Dashboard", "Companies", "People", "Compliance", "Alerts", "Documents", "Reports", "Master lists", "Admin"] : []);
+        ["Dashboard", "Companies", "People", "Compliance", "Alerts", "Documents", "Reports", "Master setup", "Users and roles"] : user.HasClaim("assigned","yes") ? ["Companies", "Compliance", "Alerts", "Documents"] : [], user.HasClaim("assigned","yes"));
 
     public async Task<IResult> Login(LoginInput input, HttpContext context)
     {

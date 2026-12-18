@@ -9,7 +9,6 @@
 
 /* 1. Design tokens ------------------------------------------------------- */
 :root{
-  --scrim:rgba(23,30,40,.84);
   --bg:#171E28;      /* main background */
   --bg2:#1B2530;     /* secondary background (sidebar, inset panels) */
   --card:#202B39;    /* cards, inputs */
@@ -21,6 +20,7 @@
   --cta:#FF987D;     /* primary action */
   /* text on --cta is var(--bg) */
   --ok:#6EDBA4; --warn:#F4C46B; --err:#FF8A9B;  /* states */
+  --scrim:rgba(23,30,40,.84); /* dialog backdrop */
 }
 
 /* 2. Base elements ------------------------------------------------------- */
@@ -96,6 +96,28 @@ input[type=checkbox]{min-height:0;width:22px;height:22px;accent-color:var(--cta)
 .scrim{position:absolute;inset:0;background:var(--scrim);display:flex;align-items:flex-start;justify-content:center;padding-top:48px}
 .dlg{width:560px;max-width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:16px}
 
+/* 11b. Message dialogs: the one centralised pattern for notices and decisions -------
+   Markup: .scrim.scrim--fixed.scrim--center > .dlg.dlg--sm.dlg--{ok|warn|err|info}
+           > .modal__kind.modal__kind--{ok|warn|err|info} + h2.m-0 + .modal__body
+           (+ ul.modal__list) + .actions-end with buttons.
+   Always rendered by the single ModalProvider, never by individual screens. */
+.scrim--fixed{position:fixed;z-index:100}
+.scrim--center{align-items:center;padding:24px}
+.dlg--sm{width:440px}
+.dlg--ok{border-top:3px solid var(--ok)}
+.dlg--warn{border-top:3px solid var(--warn)}
+.dlg--err{border-top:3px solid var(--err)}
+.dlg--info{border-top:3px solid var(--accent)}
+.modal__kind{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.modal__kind--ok{color:var(--ok)}
+.modal__kind--warn{color:var(--warn)}
+.modal__kind--err{color:var(--err)}
+.modal__kind--info{color:var(--accent)}
+.modal__body{color:var(--tx2);line-height:1.5}
+.modal__list{margin:0;padding-left:18px;color:var(--tx2);line-height:1.6}
+.btn.danger{background:var(--err);border-color:var(--err);color:var(--bg)}   /* destructive confirm */
+.stage{position:relative;min-height:340px;border:1px solid var(--line);border-radius:14px;background:var(--bg2);overflow:hidden}  /* gallery helper only */
+
 /* 12. Task status steps (chevrons) ------------------------------------------ */
 .steps{display:flex;overflow-x:auto;padding:4px 0}
 .step{flex:1;min-width:150px;min-height:72px;border:0;border-radius:0;font:inherit;font-weight:600;cursor:pointer;text-align:left;padding:12px 34px 12px 40px;margin-left:-18px;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,0 100%,22px 50%)}
@@ -166,6 +188,92 @@ input[type=checkbox]{min-height:0;width:22px;height:22px;accent-color:var(--cta)
 .chart-wrap{width:100%;max-width:820px}
 .chart-svg{max-height:560px}
 
+/* 14b. Sign-in and account pages (no sidebar) -----------------------------------
+   Used for Sign in, Choose a new password and No access. Not part of the original
+   prototype, which had no sign-in screen. See reference/35 to 37. */
+.auth{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:24px;background:var(--bg)}
+.auth__brand{font-size:20px;font-weight:700}
+.auth__card{width:100%;max-width:400px;display:flex;flex-direction:column;gap:16px;padding:24px}
+.auth__card h1{font-size:22px}
+.auth__foot{font-size:12px;color:var(--tx2);text-align:center;max-width:400px}
+.msg{padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);font-size:13px}
+.msg--err{border-color:var(--err);color:var(--err)}
+.w-full{width:100%}
+
 /* 15. Optional additions (NOT in the prototype: keyboard focus and disabled) ----- */
 .btn:focus-visible,.step:focus-visible,.nav:focus-visible,.tab:focus-visible,.seg a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cta);outline-offset:2px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* 16. Application frame and shared branding */
+.workspace,.auth{min-height:100dvh}
+.body-column{display:flex;flex:1;flex-direction:column;min-width:0}
+.site-header,.site-footer{display:flex;align-items:center;padding:0 32px}
+.site-header{background:var(--bg2);border-bottom:1px solid var(--line);min-height:66px;gap:16px;justify-content:flex-end}
+.site-footer{border-top:1px solid var(--line);min-height:48px;font-size:12px;color:var(--tx2);overflow-wrap:anywhere}
+.brand,.identity,.link-button,.icon-button,.brand-logo{display:flex;align-items:center;gap:10px}
+.brand{min-width:0}
+.brand-logo{width:32px;height:32px;object-fit:contain;flex:none;justify-content:center;border-radius:9px}
+.brand-placeholder{color:var(--bg);background:var(--cta)}
+.brand-text,.identity span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.identity{min-width:0;margin-left:auto;text-decoration:none;color:var(--tx);font-weight:600;min-height:44px}
+.identity:hover,.text-button:hover{color:var(--cta)}
+.identity svg,.nav svg{flex:none}
+.link-button{justify-content:center;text-decoration:none}
+.workspace .side{position:sticky;top:0;height:100dvh;overflow:auto;transition:width .18s ease;z-index:5;padding-top:12px}
+.workspace .logo{display:flex;align-items:center;gap:8px;min-height:54px;padding:0 8px 12px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.workspace .nav{gap:12px;white-space:nowrap}
+.workspace .nav[aria-disabled]{opacity:.78}
+.workspace .nav:not(.on):not([aria-disabled]):hover,.icon-button:hover{background:var(--raised);color:var(--tx)}
+button.nav,.icon-button,.text-button{background:none;border:0;font:inherit;color:var(--tx2);cursor:pointer}
+.icon-button{justify-content:center;width:44px;height:44px;flex:none;border-radius:10px}
+.text-button{text-decoration:underline;padding:8px}
+.workspace .collapse{margin-top:auto;flex:none}
+.workspace.compact .side{width:76px}
+.compact .brand-text,.compact .menu-text{display:none}
+.compact .side .nav,.compact .side .logo{justify-content:center}
+.auth__brand{max-width:100%}
+.auth .brand-logo{width:36px;height:36px}
+.auth .f{min-width:0}
+.settings-form{max-width:640px}
+.settings-form .brand-logo{width:54px;height:54px}
+.upload{position:relative;overflow:hidden}
+.upload input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.upload:focus-within,a:focus-visible,button:focus-visible{outline:2px solid var(--cta);outline-offset:2px}
+body:has(.scrim--fixed),body:has(.drawer-open){overflow:hidden}
+.scrim--fixed{overflow:auto}
+.dlg{max-height:calc(100dvh - 48px);overflow:auto;overflow-wrap:anywhere}
+.top div.a,.actions-end,.cluster{flex-wrap:wrap}
+.main .card,.main .sec,.main .fg>*{min-width:0;overflow-wrap:anywhere}
+.main select,.main input,.chip{max-width:100%}
+.main .chip{overflow-wrap:anywhere}
+.main .bar>.chip,.main .bar select{min-width:0}
+.main .bar select{max-width:100%}
+.main .bar .select-180{min-width:min(180px,100%)}
+.main .top h1{overflow-wrap:anywhere}
+@media(max-width:767px){
+  .workspace .side{position:fixed;inset:0 auto 0 0;width:min(288px,88vw);transform:translateX(-105%);visibility:hidden;transition:transform .2s ease,visibility .2s}
+  .workspace.drawer-open .side{visibility:visible;transform:translateX(0)}
+  .drawer-shade{position:fixed;inset:0;z-index:4;background:var(--scrim);border:0}
+  .side .logo{justify-content:space-between}
+  .site-header{padding:0 12px;gap:6px;min-height:60px}
+  .site-footer{padding:12px 16px}
+  .workspace .main{padding:20px 16px;gap:16px}
+  .workspace .grid-340,.workspace .fg{grid-template-columns:minmax(0,1fr)}
+  .workspace .top>div{min-width:0}
+  .workspace .tabs,.workspace .seg{max-width:100%;overflow-x:auto}
+  .workspace .bar input{min-width:0;flex-basis:100%}
+  .workspace .bar select{width:100%}
+  .workspace .signout{padding:0 8px;gap:6px}
+  .workspace .btn{padding:0 12px}
+  .scrim,.scrim--center{padding:16px}
+  .access-summary thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .access-summary table,.access-summary tbody,.access-summary tr{display:block}
+  .access-summary tr{padding:10px 14px}
+  .access-summary tr+tr{border-top:1px solid var(--line)}
+  .access-summary td{display:grid;grid-template-columns:38% minmax(0,1fr);gap:10px;padding:5px 0;border:0;overflow-wrap:anywhere}
+  .access-summary td[data-label]::before{content:attr(data-label);color:var(--tx2)}
+  .access-summary td[colspan]{display:block}
+  .auth{padding:16px}
+  .auth__card,.dlg{padding:20px}
+}
+@media(prefers-reduced-motion:reduce){.workspace .side{transition:none}}

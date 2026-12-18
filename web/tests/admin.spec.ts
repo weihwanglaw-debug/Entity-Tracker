@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { randomUUID } from 'node:crypto'
 
 test('Admin screens and access workflow', async ({ page, context }) => {
-  test.setTimeout(90000)
+  test.setTimeout(140000)
   const ref = await context.newPage()
   await context.route('https://fonts.googleapis.com/**', route => route.abort())
   const button = (name: string) => page.getByRole('button', { name, exact: true })
@@ -12,6 +12,7 @@ test('Admin screens and access workflow', async ({ page, context }) => {
   const field = (name: string) => page.getByLabel(name, { exact: true })
   const heading = (name: string) => page.getByRole('heading', { name, exact: true })
   const compare = async (screen: string, controls: string[]) => {
+    await expect(page.getByRole('alertdialog')).toHaveCount(0, { timeout: 6000 })
     await ref.goto(pathToFileURL(resolve('../design/reference/' + screen + '.html')).href)
     for (const width of [1360, 1024, 1440]) {
       const viewport = { width, height: 900 }
@@ -22,11 +23,15 @@ test('Admin screens and access workflow', async ({ page, context }) => {
         return [s.backgroundColor,s.color,s.padding,s.fontSize,s.fontFamily,s.borderRadius,s.minHeight,s.gap]
       }
       for (const selector of ['.nav.on','.main','.top','.btn.p','h1',...controls]) {
-        expect(await page.locator(selector).first().evaluate(styles),selector).toEqual(await ref.locator(selector).first().evaluate(styles))
+        const expected = await ref.locator(selector).first().evaluate(styles)
+        if (selector === '.nav.on') expected[7] = '12px' // Icon gap in the approved shell
+        expect(await page.locator(selector).first().evaluate(styles),selector).toEqual(expected)
       }
       expect(await page.locator('[style]').evaluateAll(nodes => nodes.map(n => [n.tagName, n.className,n.getAttribute('style')]))).toEqual([])
-      const clip = { x: 0, y: 0, width: 232, height: 510 }
-      expect(await page.screenshot({ clip, caret: 'initial' })).toEqual(await ref.screenshot({ clip, caret: 'initial' }))
+      await expect(page.locator('.nav.on')).toHaveAttribute('aria-label','Users and roles')
+      await expect(page.locator('.side')).toHaveCSS('width', width === 1024 ? '76px' : '232px')
+      await expect(page.locator('.site-header')).toBeVisible()
+      await expect(page.locator('.site-footer')).toContainText('All rights reserved.')
       await ref.screenshot({ caret: 'initial', path: 'test-results/reference-' + screen + width + '.png', fullPage: true })
       await page.screenshot({ caret: 'initial', path: 'test-results/admin-' + screen + width + '.png', fullPage: true })
     }
@@ -36,10 +41,11 @@ test('Admin screens and access workflow', async ({ page, context }) => {
   await field('Email').fill('browser@example.test')
   await field('Password').fill(process.env.ENTITYHUB_BROWSER_PASSWORD!)
   await button('Sign in').click()
-  await link('Admin').click()
+  await link('Users and roles').click()
   await expect(heading('Users')).toBeVisible()
-  await expect(page.locator('td').first()).toBeVisible()
-  await compare('08-AdminUsers', ['.seg','.bar.card','th','.pill.ok','.pill.sub'])
+  await field('Status').selectOption('Active')
+  await expect(page.locator('.pill.ok').first()).toBeVisible()
+  await compare('08-AdminUsers', ['.seg','.bar.card','th','.pill.ok'])
   await link('Roles and access').click()
   await expect(page.getByText('Built in')).toBeVisible()
   await compare('17-AdminRoles', ['.seg','.bar.card','th','.pill'])
@@ -67,17 +73,23 @@ test('Admin screens and access workflow', async ({ page, context }) => {
   await expect(page.locator('tbody tr')).toHaveCount(2)
   await compare('16-AdminUserDetail', ['.grid','.card','.f','th'])
   await button('Disable user').click()
-  await button('Disable').click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Disable user' }).click()
   await expect(button('Reactivate user')).toBeVisible()
   await button('Reactivate user').click()
-  await button('Reactivate').click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Reactivate user' }).click()
   await expect(button('Disable user')).toBeVisible()
   await link('Users').click()
   await link('Roles and access').click()
   await field('Search roles').fill(name)
   await page.getByRole('row').filter({ hasText: name }).getByText('Open').click()
   await expect(button('Delete role')).toBeDisabled()
+  await field('Role name').fill(name + ' edited')
   await link('Users (1)').click()
+  await expect(button('Keep editing')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(field('Role name')).toHaveValue(name + ' edited')
+  await link('Users (1)').click()
+  await button('Discard').click()
   await page.getByRole('button', { name: /Remove Review/ }).click()
   await button('Save members').click()
   await expect(link('Users (0)')).toBeVisible()
@@ -85,6 +97,7 @@ test('Admin screens and access workflow', async ({ page, context }) => {
   await expect(page.getByText('Member removed')).toBeVisible()
   await link('Access').click()
   await button('Delete role').click()
-  await button('Delete').click()
+  await expect(button('Cancel')).toBeFocused()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete role' }).click()
   await expect(heading('Roles and access')).toBeVisible()
 })

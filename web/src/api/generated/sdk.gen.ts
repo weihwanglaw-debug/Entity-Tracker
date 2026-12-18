@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AppConfigData, AppConfigResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CreateRoleData, CreateRoleErrors, CreateRoleResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CurrentUserData, CurrentUserErrors, CurrentUserResponses, DeleteRoleData, DeleteRoleErrors, DeleteRoleResponses, DuplicateRoleData, DuplicateRoleErrors, DuplicateRoleResponses, GetAccessData, GetAccessErrors, GetAccessResponses, GetCsrfData, GetCsrfResponses, GetHistoryData, GetHistoryErrors, GetHistoryResponses, GetMembersData, GetMembersErrors, GetMembersResponses, GetRoleData, GetRoleErrors, GetRoleResponses, GetUserData, GetUserErrors, GetUserResponses, ListCategoriesData, ListCategoriesErrors, ListCategoriesResponses, ListCompaniesData, ListCompaniesErrors, ListCompaniesResponses, ListRolesData, ListRolesErrors, ListRolesResponses, ListUsersData, ListUsersErrors, ListUsersResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, ResetPasswordData, ResetPasswordErrors, ResetPasswordResponses, UpdateMembersData, UpdateMembersErrors, UpdateMembersResponses, UpdateRoleData, UpdateRoleErrors, UpdateRoleResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses } from './types.gen';
+import type { AppConfigData, AppConfigResponses, BrandLogoData, BrandLogoErrors, BrandLogoResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CreateRoleData, CreateRoleErrors, CreateRoleResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CurrentUserData, CurrentUserErrors, CurrentUserResponses, DeleteRoleData, DeleteRoleErrors, DeleteRoleResponses, DuplicateRoleData, DuplicateRoleErrors, DuplicateRoleResponses, GetAccessData, GetAccessErrors, GetAccessResponses, GetCsrfData, GetCsrfResponses, GetHistoryData, GetHistoryErrors, GetHistoryResponses, GetMembersData, GetMembersErrors, GetMembersResponses, GetRoleData, GetRoleErrors, GetRoleResponses, GetSettingsData, GetSettingsErrors, GetSettingsResponses, GetUserData, GetUserErrors, GetUserResponses, ListCategoriesData, ListCategoriesErrors, ListCategoriesResponses, ListCompaniesData, ListCompaniesErrors, ListCompaniesResponses, ListRolesData, ListRolesErrors, ListRolesResponses, ListUsersData, ListUsersErrors, ListUsersResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MyAccessData, MyAccessErrors, MyAccessResponses, ResetPasswordData, ResetPasswordErrors, ResetPasswordResponses, SaveSettingsData, SaveSettingsErrors, SaveSettingsResponses, UpdateMembersData, UpdateMembersErrors, UpdateMembersResponses, UpdateRoleData, UpdateRoleErrors, UpdateRoleResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -37,6 +37,21 @@ export const logout = <ThrowOnError extends boolean = false>(options: Options<Lo
 
 export const changePassword = <ThrowOnError extends boolean = false>(options: Options<ChangePasswordData, ThrowOnError>): RequestResult<ChangePasswordResponses, ChangePasswordErrors, ThrowOnError> => (options.client ?? client).post<ChangePasswordResponses, ChangePasswordErrors, ThrowOnError>({
     url: '/api/v1/auth/change-password',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const myAccess = <ThrowOnError extends boolean = false>(options?: Options<MyAccessData, ThrowOnError>): RequestResult<MyAccessResponses, MyAccessErrors, ThrowOnError> => (options?.client ?? client).get<MyAccessResponses, MyAccessErrors, ThrowOnError>({ url: '/api/v1/auth/me/access', ...options });
+
+export const brandLogo = <ThrowOnError extends boolean = false>(options?: Options<BrandLogoData, ThrowOnError>): RequestResult<BrandLogoResponses, BrandLogoErrors, ThrowOnError> => (options?.client ?? client).get<BrandLogoResponses, BrandLogoErrors, ThrowOnError>({ url: '/api/v1/branding/logo', ...options });
+
+export const getSettings = <ThrowOnError extends boolean = false>(options?: Options<GetSettingsData, ThrowOnError>): RequestResult<GetSettingsResponses, GetSettingsErrors, ThrowOnError> => (options?.client ?? client).get<GetSettingsResponses, GetSettingsErrors, ThrowOnError>({ url: '/api/v1/system-settings', ...options });
+
+export const saveSettings = <ThrowOnError extends boolean = false>(options: Options<SaveSettingsData, ThrowOnError>): RequestResult<SaveSettingsResponses, SaveSettingsErrors, ThrowOnError> => (options.client ?? client).put<SaveSettingsResponses, SaveSettingsErrors, ThrowOnError>({
+    url: '/api/v1/system-settings',
     ...options,
     headers: {
         'Content-Type': 'application/json',

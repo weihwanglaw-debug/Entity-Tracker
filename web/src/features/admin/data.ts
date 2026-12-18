@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
+import { useModal } from '../../components/Modal'
 import * as api from '../../api/generated'
 
 export function message(error: unknown): string {
   const problem = error as { title?: string; errors?: Record<string, string[]> }
-  if (problem?.title === 'Unauthorized' || problem?.title === 'Forbidden') window.location.replace('/')
   return Object.values(problem?.errors ?? {}).flat()[0] ?? problem?.title ?? 'Unable to complete the request. Try again.'
 }
 
@@ -13,26 +13,47 @@ export async function headers(version?: number | string) {
 }
 
 export function useData<T>(load: (key: string) => Promise<T>, key: string): { data?: T; error?: string } {
+  const modal = useModal()
+  const [attempt, retry] = useState(0)
   const [result, set] = useState<{ key: string; data?: T; error?: string }>()
   useEffect(() => {
     let current = true
     load(key).then(data => { if (current) set({ key, data }) },
-      error => { if (current) set({ key, error: message(error) }) })
+      error => {
+        if (!current) return
+        set({ key, error: message(error) })
+        void modal.problem(error, () => retry(n => n + 1))
+      })
     return () => { current = false }
-  }, [load, key])
+  }, [load, key, modal, attempt])
   return result?.key === key ? result : {}
 }
 
 export function useAction() {
+  const modal = useModal()
+  const [field, setField] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   async function run(work: () => Promise<void>) {
     if (busy) return
     setBusy(true)
     setError('')
-    try { await work() } catch (e) { setError(message(e)) } finally { setBusy(false) }
+    setField('')
+    try { await work() } catch (e) {
+      const issue = e as {status?: number; errors?: Record<string,string[]>}
+      if (issue.status === 400) {
+        setField(Object.keys(issue.errors ?? {})[0] ?? '')
+        setError(message(e))
+      } else await modal.problem(e, () => void run(work))
+    } finally { setBusy(false) }
   }
-  return { error, busy, run }
+  function saved(title: string, url = location.href) {
+    modal.clear()
+    sessionStorage.setItem('savedNotice', title)
+    if (url === location.href) location.reload()
+    else location.assign(url)
+  }
+  return { error, busy, run, saved, field }
 }
 
 type Page<T> = { items: T[]; total: number | string }

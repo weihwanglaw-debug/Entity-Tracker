@@ -1,4 +1,3 @@
-import { Link, NavLink, useMatch } from 'react-router'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 
 export function Button({ primary, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { primary?: boolean }) {
@@ -22,16 +21,4 @@ export function PageHeader({ title, subtitle, children }: { title: ReactNode; su
 
 export function FieldMessage({ message }: { message: string }) {
   return message && <div role="alert" className="hint err">{message}</div>
-}
-
-export function AppShell({ product, menu, children }: { product: string; menu: string[]; children: ReactNode }) {
-  const onAdmin = useMatch('/admin/*')
-  return <div className="app">
-    <nav className="side" aria-label="Main">
-      <div className="logo">{product}</div>
-      {menu.map(item => item === 'Admin' ? <NavLink key={item} to="/admin" className={({ isActive }) => isActive ? 'nav on' : 'nav'}>Admin</NavLink> : <a className="nav" aria-disabled="true" title="Unavailable" key={item}>{item}</a>)}
-      {onAdmin && <Link className="nav mt-12" to="/">My account</Link>}
-    </nav>
-    <main className="main">{children}</main>
-  </div>
 }

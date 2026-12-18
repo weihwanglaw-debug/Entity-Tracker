@@ -58,7 +58,7 @@ public class FoundationTests
         Assert.Contains("httponly", cookie);
         Assert.Empty((await client.GetFromJsonAsync<Account>(me, cancellation))!.Menu);
         await Sql(conn, "INSERT INTO user_roles(user_id,role_id) SELECT @id,id FROM roles WHERE system_key='system_admin'", ("id", id)).ExecuteNonQueryAsync(cancellation);
-        Assert.Contains("Admin", (await client.GetFromJsonAsync<Account>(me, cancellation))!.Menu);
+        Assert.Contains("Users and roles", (await client.GetFromJsonAsync<Account>(me, cancellation))!.Menu);
         await Sql(conn, "UPDATE users SET enabled=false WHERE id=@id", ("id", id)).ExecuteNonQueryAsync(cancellation);
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync(me, cancellation)).StatusCode);
         await Sql(conn, "UPDATE users SET enabled=true,security_version=security_version+1 WHERE id=@id", ("id", id)).ExecuteNonQueryAsync(cancellation);
