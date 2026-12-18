@@ -62,6 +62,18 @@ export type Csrf = {
     token: string;
 };
 
+export type DeliverySettings = {
+    version: number | string;
+    host: string;
+    port: number | string;
+    senderName: string;
+    senderEmail: string;
+    applicationUrl: string;
+    hasUsername: boolean;
+    hasPassword: boolean;
+    hasDefault: boolean;
+};
+
 export type Grant = {
     roleId: string;
     role: string;
@@ -121,10 +133,6 @@ export type PasswordInput = {
     newPassword: string;
 };
 
-export type PasswordReset = {
-    password: string;
-};
-
 export type PersonalAccess = {
     grants: Array<Grant>;
     firms: Array<Choice>;
@@ -159,6 +167,11 @@ export type RoleView = {
 
 export type Saved = {
     id: string;
+};
+
+export type SettingEdit = {
+    key: string;
+    value: string;
 };
 
 export type UserEdit = {
@@ -361,6 +374,10 @@ export type MyAccessErrors = {
      * Unauthorized
      */
     401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
 };
 
 export type MyAccessError = MyAccessErrors[keyof MyAccessErrors];
@@ -496,6 +513,157 @@ export type SaveSettingsResponses = {
 };
 
 export type SaveSettingsResponse = SaveSettingsResponses[keyof SaveSettingsResponses];
+
+export type GetDeliveryData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/system-settings/email';
+};
+
+export type GetDeliveryErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Precondition Failed
+     */
+    412: ProblemDetails;
+};
+
+export type GetDeliveryError = GetDeliveryErrors[keyof GetDeliveryErrors];
+
+export type GetDeliveryResponses = {
+    /**
+     * OK
+     */
+    200: DeliverySettings;
+};
+
+export type GetDeliveryResponse = GetDeliveryResponses[keyof GetDeliveryResponses];
+
+export type SaveDeliveryData = {
+    body: SettingEdit;
+    headers: {
+        /**
+         * Current record version
+         */
+        'If-Match': string;
+        /**
+         * Obtain from GET /api/v1/auth/csrf using the same cookie session.
+         */
+        'X-CSRF': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/system-settings/email';
+};
+
+export type SaveDeliveryErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Precondition Failed
+     */
+    412: ProblemDetails;
+};
+
+export type SaveDeliveryError = SaveDeliveryErrors[keyof SaveDeliveryErrors];
+
+export type SaveDeliveryResponses = {
+    /**
+     * OK
+     */
+    200: DeliverySettings;
+};
+
+export type SaveDeliveryResponse = SaveDeliveryResponses[keyof SaveDeliveryResponses];
+
+export type TestEmailData = {
+    body?: never;
+    headers: {
+        /**
+         * Obtain from GET /api/v1/auth/csrf using the same cookie session.
+         */
+        'X-CSRF': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/system-settings/test-email';
+};
+
+export type TestEmailErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Precondition Failed
+     */
+    412: ProblemDetails;
+};
+
+export type TestEmailError = TestEmailErrors[keyof TestEmailErrors];
+
+export type TestEmailResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type TestEmailResponse = TestEmailResponses[keyof TestEmailResponses];
 
 export type ListUsersData = {
     body?: never;
@@ -753,7 +921,7 @@ export type GetAccessResponses = {
 export type GetAccessResponse = GetAccessResponses[keyof GetAccessResponses];
 
 export type ResetPasswordData = {
-    body: PasswordReset;
+    body?: never;
     headers: {
         /**
          * Current record version

@@ -9,13 +9,17 @@ public static class AdminEndpoints
         group.MapGet("/system-settings",(AdminStore store) => store.GetSettings()).WithName("GetSettings");
         group.MapPut("/system-settings",(AdminStore store,BrandingEdit edit) => store.SaveSettings(edit))
             .WithMetadata(new Microsoft.AspNetCore.Mvc.RequestSizeLimitAttribute(1500000)).WithName("SaveSettings").Produces<Branding>();
+        group.MapGet("/system-settings/email", (AdminStore store) => store.Delivery()).WithName("GetDelivery");
+        group.MapPut("/system-settings/email", (AdminStore store, SettingEdit input) => store.EditDelivery(input))
+            .WithName("SaveDelivery").Produces<DeliverySettings>();
+        group.MapPost("/system-settings/test-email", (AdminStore store) => store.TestEmail()).WithName("TestEmail").Produces(204);
         group.MapGet("/users",(AdminStore store,[AsParameters] ListQuery q, Guid? role,string? status) => store.ListUsers(q,role,status))
             .WithName("ListUsers").Produces<PageResult<UserView>>();
         group.MapGet("/users/{id:guid}",(AdminStore store,Guid id) => store.User(id)).WithName("GetUser").Produces<UserView>();
         group.MapGet("/users/{id:guid}/effective-access",(AdminStore store,Guid id) => store.Effective(id)).WithName("GetAccess").Produces<AccessScope>();
         group.MapPost("/users",(AdminStore store, UserEdit input) => store.SaveUser(null,input)).WithName("CreateUser").Produces<Saved>();
         group.MapPut("/users/{id:guid}",(AdminStore store,Guid id,UserEdit input) => store.SaveUser(id,input)).WithName("UpdateUser").Produces<Saved>();
-        group.MapPost("/users/{id:guid}/reset-password",(AdminStore store,Guid id,PasswordReset input) => store.Reset(id,input)).WithName("ResetPassword").Produces<Saved>();
+        group.MapPost("/users/{id:guid}/reset-password",(AdminStore store,Guid id) => store.Reset(id)).WithName("ResetPassword").Produces<Saved>();
         group.MapGet("/roles",(AdminStore store,[AsParameters] ListQuery q) => store.ListRoles(q)).WithName("ListRoles").Produces<PageResult<RoleView>>();
         group.MapGet("/roles/{id:guid}",(AdminStore store,Guid id) => store.Role(id)).WithName("GetRole").Produces<RoleView>();
         group.MapPost("/roles",(AdminStore store,RoleEdit input) => store.SaveRole(null,input)).WithName("CreateRole").Produces<Saved>();

@@ -24,7 +24,8 @@ Inactive categories retain grants and cannot be newly selected. A role block ref
 - Front end: React, TypeScript and Vite (confirmed).
 - Back end and database: a real API in front of a real database from the start. Approved stack: ASP.NET Core 10, Npgsql and PostgreSQL 18.
 - Sign-in: email and password behind a single interface, so single sign-on can replace it later. Hash passwords. Never commit secrets or a default password. A setup script creates the first System administrator and asks for the password.
-- Email sending and hosting are not decided. Do not build them yet.
+- Email is limited to administrator-triggered password resets and test messages to the signed-in administrator. Hosting and other email workflows remain undecided. Never expose protected settings through public branding, API responses, logs or Git.
+- In Master setup, reuse the grouped settings grid with one inline editor at a time. Reset uses the shared default configured by a System administrator, requires a password change before access, and invalidates sessions on success. Preserve the current password if SMTP submission fails.
 - No development modes: no switch-user control, development banner or reset button. Test by signing in as seeded users and with automated tests against a test database.
 - Structure chart: React Flow (`@xyflow/react`) with a layout package (Dagre or ELK). Check each package's licence before adding it.
 - Commands are documented in README.md. Run scripts/verify.ps1 for the complete suite.

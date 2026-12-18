@@ -3,7 +3,8 @@ using System.Text.Json;
 using static Database;
 using static DirectoryData;
 
-public sealed partial class AdminStore(NpgsqlDataSource source, ICredentials credentials, Security security)
+public sealed partial class AdminStore(NpgsqlDataSource source, ICredentials credentials, Security security,
+    Microsoft.AspNetCore.DataProtection.IDataProtectionProvider protection, IEmailService mail)
 {
     NpgsqlConnection db = null!;
     Guid actor;
@@ -158,17 +159,14 @@ public sealed partial class AdminStore(NpgsqlDataSource source, ICredentials cre
     }
 
     IResult PasswordError() => Invalid("password",$"Enter a password of {security.MinimumLength}–{security.MaximumLength} characters.");
-    public async Task<IResult> Reset(Guid id,PasswordReset input)
+    public async Task<IResult> Reset(Guid id)
     {
         if (id == actor) return Conflict("Change your own password from My account.");
-        if (string.IsNullOrEmpty(input.Password) || !credentials.ValidPassword(input.Password)) return PasswordError();
-        if (!long.TryParse(match,out var version)) return Stale();
-        var changed = await Execute("""
-            UPDATE users SET password_hash=@hash,security_version=security_version+1,must_change_password=false,
-                version=version+1,updated_at=now() WHERE id=@id AND version=@version
-            """, ("id",id),("hash",credentials.Hash(input.Password)),("version",version));
-        if (changed == 0) return Stale();
-        await Audit(id,"Password reset",null,null);
-        return Results.Ok(new Saved(id));
+        var user = (await Users(db,id)).SingleOrDefault();
+        if (user == null) return Results.NotFound();
+        if (!Matches(user.Version)) return Stale();
+        if (!user.Enabled) return Conflict("Reactivate the user before resetting their password.");
+        var failure = await Deliver(user.Email, (id, user.Name, user.Version));
+        return failure ?? Results.Ok(new Saved(id));
     }
 }

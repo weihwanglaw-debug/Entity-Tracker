@@ -26,6 +26,7 @@ if (args.Contains("seed"))
 }
 
 builder.Services.AddScoped<AdminStore>();
+builder.Services.AddSingleton<IEmailService, EmailService>();
 builder.Services.AddSingleton(db);
 builder.Services.AddSingleton(security);
 builder.Services.AddSingleton<ICredentials>(credentials);
@@ -118,7 +119,7 @@ group.MapPost("/auth/logout", (HttpContext c, Accounts accounts) => accounts.Log
     .WithName("Logout").Produces(204).ProducesProblem(401).ProducesProblem(400);
 group.MapPost("/auth/change-password", (PasswordInput input, HttpContext c, Accounts accounts) => accounts.Change(input, c))
     .RequireRateLimiting("credentials").WithName("ChangePassword").Produces(204).ProducesProblem(401).ProducesValidationProblem().ProducesProblem(429);
-group.MapGet("/auth/me/access", SystemBrand.Personal).WithName("MyAccess").ProducesProblem(401);
+group.MapGet("/auth/me/access", SystemBrand.Personal).RequireAuthorization(p => p.RequireAuthenticatedUser().RequireAssertion(c => !c.User.HasClaim("change", "required"))).WithName("MyAccess").ProducesProblem(401).ProducesProblem(403);
 group.MapGet("/branding/logo", SystemBrand.Logo).AllowAnonymous().WithName("BrandLogo").Produces(200,contentType:"image/png").ProducesProblem(404);
 group.MapAdmin();
 app.MapFallbackToFile("/settings", "index.html");

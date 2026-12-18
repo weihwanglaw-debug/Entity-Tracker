@@ -50,3 +50,11 @@ GET /api/v1/app-config and GET /api/v1/branding/logo supply public branding for 
 GET /api/v1/auth/me/access resolves role grants for the current user only. Explicit company and category IDs are resolved to names. All selections remain dynamic. No copy of the grants is stored.
 
 Back up and verify the database before migration. To undo a branding edit, restore the previous values in System settings. For schema recovery follow the recovery procedure above.
+
+## 004_security_email_settings.sql · AR-13, AR-18, AR-19, NV-04
+
+security_email_settings contains one row referencing the branding singleton. It has its own version, updated_at and updated_by. The runtime role can select and update it. No passwords are seeded. ASP.NET Core Data Protection protects the reset password, SMTP username and SMTP password with separate purposes. The host and port default to mail.smtp2go.com and 2525. Other columns hold the sender name, sender email and HTTPS application URL.
+
+GET and PUT /api/v1/system-settings/email are administrator-only. GET returns configured flags for protected values. PUT edits one allowlisted key with If-Match. POST /api/v1/system-settings/test-email uses the signed-in administrator's address. POST /api/v1/users/{id}/reset-password takes the current user record version and no password body. Both writes and email actions require CSRF protection. Activity entries omit secrets and email bodies.
+
+The reset stages a newly salted password hash, increments security_version and version, sets must_change_password and records the audit event in one transaction. SMTP submission occurs before commit with a 12-second timeout. Submission failure rolls back the reset. SMTP and PostgreSQL cannot commit atomically. An accepted message can be delayed or bounce. Preserve the key ring when restoring a verified backup. Reverting code cannot restore a user's previous password.

@@ -1,3 +1,5 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Hosting;
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -8,6 +10,22 @@ using static Database;
 [Collection("Foundation")]
 public class AdminTests
 {
+    sealed class CaptureMail : IEmailService
+    {
+        public bool Fail;
+        public int Count;
+        public string Body = "";
+        public string To = "";
+        public Task Send(DeliverySettings settings, string username, string password, string recipient, string subject, string body)
+        {
+            if (Fail) throw new System.Net.Mail.SmtpException("Local test refusal");
+            Count++;
+            Body = body;
+            To = recipient;
+            return Task.CompletedTask;
+        }
+    }
+
     static CancellationToken Token => TestContext.Current.CancellationToken;
     static async Task<HttpResponseMessage> Send(HttpClient client, string method, string route, object? body = null, long? version = null)
     {
@@ -34,7 +52,9 @@ public class AdminTests
         Assert.Equal("entityhub_test", new NpgsqlConnectionStringBuilder(Environment.GetEnvironmentVariable("ConnectionStrings__EntityHub")).Database);
         await using var db = new NpgsqlConnection(owner);
         await db.OpenAsync(Token);
-        await using var factory = new WebApplicationFactory<Program>();
+        var inbox = new CaptureMail();
+        await using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+            builder.ConfigureServices(services => services.AddSingleton<IEmailService>(inbox)));
         HttpClient Client() => factory.CreateClient(new() { BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false });
         using var admin = Client();
         using var staff = Client();
@@ -164,8 +184,53 @@ public class AdminTests
         await SavedId(await Send(admin, "PUT", userPath, body with { Roles = [] }, promoted.Version));
         Assert.Equal(HttpStatusCode.Forbidden, (await staff.GetAsync("/api/v1/roles", Token)).StatusCode);
         var reset = await Get<UserView>(admin, userPath);
-        await SavedId(await Send(admin, "POST", userPath + "/reset-password", new PasswordReset(Guid.NewGuid().ToString("N")), reset.Version));
+        const string settingsPath = "system-settings/email";
+        var route = userPath + "/reset-password";
+        Assert.Equal(HttpStatusCode.Forbidden, (await staff.GetAsync("/api/v1/" + settingsPath, Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Send(staff, "POST", route, null, reset.Version)).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await Send(admin, "POST", "users/" + adminUser.Id + "/reset-password", null, adminUser.Version)).StatusCode);
+        var delivery = await Get<DeliverySettings>(admin, settingsPath);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Send(admin, "PUT", settingsPath, new SettingEdit("defaultPassword", "short"), delivery.Version)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Send(admin, "PUT", settingsPath, new SettingEdit("applicationUrl", "http://example.test"), delivery.Version)).StatusCode);
+        var temporary = Guid.NewGuid().ToString("N")[..6];
+        var secret = Guid.NewGuid().ToString("N");
+        foreach (var item in new SettingEdit[] { new("host","mail.example.test"), new("username",stamp),
+            new("smtpPassword",secret), new("senderEmail","sender@example.test"), new("applicationUrl","https://app.example.test"),
+            new("defaultPassword",temporary) })
+        {
+            var response = await Send(admin, "PUT", settingsPath, item, delivery.Version);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            var text = await response.Content.ReadAsStringAsync(Token);
+            Assert.DoesNotContain(secret, text);
+            Assert.DoesNotContain(temporary, text);
+            delivery = (await response.Content.ReadFromJsonAsync<DeliverySettings>(Token))!;
+        }
+        Assert.True(delivery.HasDefault && delivery.HasUsername && delivery.HasPassword);
+        Assert.True((bool)(await Sql(db, "SELECT reset_secret<>@p AND smtp_secret<>@s FROM security_email_settings",
+            ("p",temporary),("s",secret)).ExecuteScalarAsync(Token))!);
+        Assert.Equal(HttpStatusCode.NoContent, (await Send(admin, "POST", "system-settings/test-email")).StatusCode);
+        Assert.Equal(email, inbox.To);
+        Assert.DoesNotContain(temporary, inbox.Body);
+        inbox.Fail = true;
+        Assert.Equal(HttpStatusCode.Conflict, (await Send(admin, "POST", route, null, reset.Version)).StatusCode);
+        Assert.Equal(reset.Version, (await Get<UserView>(admin, userPath)).Version);
+        Assert.Equal(HttpStatusCode.OK, (await staff.GetAsync("/api/v1/auth/me", Token)).StatusCode);
+        inbox.Fail = false;
+        await SavedId(await Send(admin, "POST", route, null, reset.Version));
+        Assert.Equal(login.Email, inbox.To);
+        Assert.Contains(temporary, inbox.Body);
+        Assert.Contains("https://app.example.test/sign-in", inbox.Body);
+        Assert.Equal(HttpStatusCode.PreconditionFailed, (await Send(admin, "POST", route, null, reset.Version)).StatusCode);
+        Assert.Equal(2, inbox.Count);
         Assert.Equal(HttpStatusCode.Unauthorized, (await staff.GetAsync("/api/v1/auth/me", Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await Send(staff, "POST", "auth/login", new LoginInput(login.Email, temporary))).StatusCode);
+        Assert.True((await Get<Account>(staff, "auth/me")).MustChangePassword);
+        Assert.Equal(HttpStatusCode.Forbidden, (await staff.GetAsync("/api/v1/auth/me/access", Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Send(staff, "POST", "auth/change-password", new PasswordInput(temporary,temporary))).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await Send(staff, "POST", "auth/change-password", new PasswordInput(temporary,login.Password))).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Send(staff, "POST", "auth/login", new LoginInput(login.Email,temporary))).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await Send(staff, "POST", "auth/login", login)).StatusCode);
+        Assert.False((await Get<Account>(staff, "auth/me")).MustChangePassword);
         var last = await Get<UserView>(admin, userPath);
         await SavedId(await Send(admin, "PUT", userPath, body with { Enabled = false, Roles = [] }, last.Version));
         foreach (var id in new[] { role, all })

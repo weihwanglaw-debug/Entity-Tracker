@@ -3,7 +3,7 @@ public record AccessBlock(Guid? Id, bool AllCompanies, Guid[] Companies, bool Al
 public record RoleEdit(string Name, string Description, AccessBlock[] Blocks);
 public record UserEdit(string Name, string Email, bool Enabled, Guid[] Roles, string? Password = null);
 public record MembersEdit(Guid[] Users);
-public record PasswordReset(string Password);
+
 public record CopyRole(string Name);
 public record Saved(Guid Id);
 public record UserView(Guid Id, string Name, string Email, bool Enabled, Guid[] Roles, long Version)
