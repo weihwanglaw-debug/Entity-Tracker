@@ -1,6 +1,6 @@
 # AGENTS.md: Company Tracking System
 
-Instructions for Codex. Read this file before every task.
+Project instructions for Codex, Claude and other contributors. Read this file before every task. Review the [decision register](docs/company-tracking-system-requirements.md#decision-register) before comparing code with older plans or mockups.
 
 ## What this project is
 An internal web system that keeps the records and documents of every company in a group in one place, reminds people before deadlines, and limits each person to the companies and categories they were given. Users are internal staff (company secretarial, finance, legal, management). The data is sensitive: shareholders, directors, beneficial owners, personal details, bank details and loan agreements.
@@ -10,15 +10,15 @@ An internal web system that keeps the records and documents of every company in 
 2. `design/reference/*.html` and `design/styles.css`: the screens to copy (index: `design/index.html`, 34 original screens plus shared message examples).
 3. This file.
 
-If the sources conflict, or something is marked open, stop and ask. Do not guess. Put the requirement IDs in commit messages.
+The approved decisions and [delivery scope](docs/company-tracking-system-requirements.md#delivery-scope) take precedence over earlier roadmap text and archived designs. Treat approved choices with security trade-offs as risks to report. Pending proposals do not authorise implementation. If a conflict remains or the task depends on an open decision, stop and ask. Do not guess. Put the requirement IDs in commit messages.
 
 ## Approved project decisions
 
 This root file and docs/company-tracking-system-requirements.md are canonical. The files/ export, root requirements duplicate and mockup exports are archived. Keep them out of Git.
 Use the root design directory and its stylesheet. Use native inputs and selects, with selects and removable chips for multiple choices. Do not build custom date pickers or multi-selects. No inline styles or colours outside tokens.
 Administrators set initial user passwords. Users change their own passwords. Passwords are 6–128 characters without composition rules. Keep the system name in the single system_settings record. Use the public branding response for the title, authentication screens, sidebar and footer.
-System administrators see Users and roles and Master setup. Existing /admin routes keep their URLs. The signed-in name opens My account, which shows the user's own access and the change password action. Keep sign-out in the header. Use a compact icon rail on tablets and a drawer on phones.
-Inactive categories retain grants and cannot be newly selected. A role block reference prevents category deletion. Treat Certificate of Incorporation like any ordinary Active document type. Do not add a tracking column.
+Only System administrators see Master lists, Master setup and Users and roles. Existing /admin routes keep their URLs. The signed-in name opens My account, which shows the user's own access and the change password action. Keep sign-out in the header. Use a compact icon rail on tablets and a drawer on phones.
+Inactive categories retain grants and cannot be newly selected. A role block reference prevents category deletion. Treat Certificate of Incorporation like any ordinary Active document type. Do not add a tracking column. Document types are alphabetical with a Categories column and category filter. Do not restore group headings.
 
 ## Stack
 - Front end: React, TypeScript and Vite (confirmed).
@@ -26,22 +26,24 @@ Inactive categories retain grants and cannot be newly selected. A role block ref
 - Sign-in: email and password behind a single interface, so single sign-on can replace it later. Hash passwords. Never commit secrets or a default password. A setup script creates the first System administrator and asks for the password.
 - Email is limited to administrator-triggered password resets and test messages to the signed-in administrator. Hosting and other email workflows remain undecided. Never expose protected settings through public branding, API responses, logs or Git.
 - In Master setup, reuse the grouped settings grid with one inline editor at a time. Reset uses the shared default configured by a System administrator, advises a password change by email, and invalidates sessions on success. Preserve the current password if SMTP submission fails. Technical SMTP settings belong only in the ignored .local/appsettings.json file.
-- No development modes: no switch-user control, development banner or reset button. Test by signing in as seeded users and with automated tests against a test database.
+- No development modes: no switch-user control, development banner or database reset button. The administrator password reset is a business action. Test by signing in as seeded users and with automated tests against a test database.
 - Structure chart: React Flow (`@xyflow/react`) with a layout package (Dagre or ELK). Check each package's licence before adding it.
 - Commands are documented in README.md. Run scripts/verify.ps1 for the complete suite.
 
 ## API rules
 - A proper REST API under `/api/v1`, JSON, with an OpenAPI document kept in the repo. Generate the front end's typed client from it so the two cannot drift.
 - Build only the endpoints the current phase needs, and add more as later phases need them. List the endpoints in your plan before adding them.
-- Every endpoint checks authentication and permission on the server. The front end only hides menus and buttons for convenience.
+- Enforce authentication and permissions on the server for protected endpoints. Sign-in, the CSRF token and public branding are available before authentication. The front end only hides menus and buttons for convenience.
 - Use consistent error responses with field-level validation errors, paging, sorting and filtering on lists, and optimistic concurrency on editable records so a stale edit is rejected.
 - Every database change is a migration file in Git. Never change the database by hand. State the proposed tables in your plan, and update `docs/data-model.md` with each migration.
 - Seed fictional data only, with a script that can be re-run on an empty database.
 
 ## Phase 1 scope
-Foundation (shell, routing, shared components, API, database, sign-in, tests), user access management (users, roles, access blocks, role members, role history, built-in System administrator), and the five master lists (categories, obligation types, reminder types, document types, service providers). Only Admin and Master lists are functional; other menu items show as unavailable. The access block editor needs companies to pick from, so include a minimal read-only companies lookup with fictional seeded companies. The full company module comes later.
+Foundation (shell, routing, shared components, API, database, sign-in, tests), user access management (users, roles, access blocks, role members, role history, built-in System administrator), and the five master lists (categories, obligation types, reminder types, document types, service providers). Users and roles, Master lists, Master setup and My account are functional. Other business modules remain unavailable. The access block editor needs companies to pick from, so include a minimal read-only companies lookup with fictional seeded companies. The full company module comes later.
 
 ## Design rules
+- Use the [design guide](design/README.md) for approved differences from the original screens. Responsive navigation, Lucide icons, logo upload, the shared settings grid and message dialogs are part of the baseline.
+- Inspect equivalent screens and name shared components in the proposal. Reuse existing controls. Check the UI guard and review behaviour and appearance separately at desktop and relevant narrow widths.
 - Use `design/styles.css` only. Copy class names and markup from `design/reference/`. Do not write inline styles, new colours, new fonts or new component styles. If something is missing, ask first. Add a class only for a real new pattern, and keep colours as the tokens in `:root`.
 - Tokens: `--bg #171E28`, `--bg2 #1B2530`, `--card #202B39`, `--raised #2D3C50`, `--line #405064`, `--tx #FFFFFF`, `--tx2 #AABBD0`, `--accent #E1EAF4`, `--cta #FF987D` (text on it is `--bg`), states `--ok`, `--warn`, `--err`.
 - The short class names (`.f`, `.fg`, `.a`, `.p`, `.on`, `.li`, `.sec`) come from the prototype. Wrap them in components; do not rename them.
@@ -59,9 +61,9 @@ Foundation (shell, routing, shared components, API, database, sign-in, tests), u
 - Having a company and category means the user can view and edit tasks and documents in that scope. There is no read-only level, no separate View/Edit levels and no approver permission.
 - An item with several categories is open to a user who has the item's company and **any one** of its categories.
 - Anyone with a block for a company can view its profile. The toggle controls editing all company information: details, risk, banking, service providers, shareholders, directors, beneficial owners and relationships (assets and corporate secretarial records are assumed covered: open item).
-- Admin (Users, Roles) comes only from the built-in System administrator role and is separate from company and category access.
+- Users and roles access comes only from the built-in System administrator role and is separate from company and category access.
 - Removed access takes effect at once: the user loses tasks, documents and alerts, stops getting role emails, and opening an email link checks current access.
-- Put the check in one service on the server (`api/access`). Every list, detail, search, count, report, alert and email must use it. The front end is never the only check. Only the System administrator may edit master lists and the Admin area; the menu follows access.
+- Put the check in one service on the server (`api/access`). Every list, detail, search, count, report, alert and email must use it. The front end is never the only check. Enforce System administrator membership on Users and roles, Master setup and Master lists. Menu visibility follows server permissions.
 
 ### Tasks and reminders
 - No owner or assignee. Record who created the task and keep a history of updates (status, reminders, links between occurrences).
@@ -87,9 +89,11 @@ Approval workflows or approver permissions, AI features, filing with government 
 - Whether the profile toggle covers assets and corporate secretarial records.
 - The basis of the 100% holdings check with several share classes.
 - Audit trail (planned later); legal review of storing personal and bank details; the process behind PEP, sanctions and risk rating; asset fields.
-- Single sign-on, email service, hosting and document retention periods.
+- Single sign-on, MFA, business reminder delivery, hosting, retention and separation of sample data from production setup (DEC-011).
 
 ## How to work
+- Separate discussion and implementation. Read-only checks can precede approval. Before any persistent change, explain the request, evidence, solution, exact files and systems, risks, rollback and checks. Stop for explicit approval in a separate response. Renew approval if scope changes.
+- For approved product changes, update the decision register, affected requirements and supporting guides together. Distinguish current behaviour from pending work. Never publish passwords, private configuration or personal details.
 - Plan first. For each task: read the matching requirement rows and reference screens, propose a plan, wait for approval, then build in small steps. Make the smallest change that works and avoid unrelated refactors.
 - Ask before adding a dependency, changing the data model, deleting files, or running anything that deletes data.
 - Never put real personal data (passport numbers, addresses, bank numbers) in code, fixtures, tests, logs, prompts or commits.
@@ -102,7 +106,7 @@ Approval workflows or approver permissions, AI features, filing with government 
 1. Foundation: shell, routing, `styles.css`, shared components, API, database, sign-in, first administrator, tests.
 2. Users, roles, access blocks and the access engine (with tests); minimal companies lookup.
 3. The five master lists.
-Stop for review after each step, with a commit and a short summary. Later phases follow the requirements: companies, people and ownership; documents; tasks and reminders; alerts and emails; dashboard and reports.
+Stop for review after each step, with a commit and a short summary. The [checkpoint history](README.md#phase-1-checkpoints) records completed steps. Companies, people and ownership are proposed for Phase 2 and await separate approval.
 
 ## Terms
 COI: Certificate of Incumbency. ESN: Economic Substance Notification. ESR: Economic Substance Return. AFS/UFS: audited/unaudited financial statements. LOR: Letter of Residency. COR: Certification of (Tax) Residency. SSIC: Singapore Standard Industrial Classification. UBO: ultimate beneficial owner. PEP: politically exposed person.

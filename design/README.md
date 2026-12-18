@@ -1,13 +1,25 @@
-# Design files
+# Design guide
 
-- `styles.css`: the single stylesheet. Import it once (for example in `src/main.tsx`). Sections: tokens, base, shell, buttons, cards, tables, pills, tabs, forms, dialog, task status steps, structure chart, layout helpers, optional focus styles.
-- `reference/`: the 34 prototype screens as plain HTML that uses `styles.css`. Copy markup and class names from here into React components.
-- `index.html`: a list of the reference screens.
+Use the [decision register](../docs/company-tracking-system-requirements.md#decision-register) and NV-01–NV-04 when a prototype differs from the working application. The [reference index](index.html) contains 34 original HTML screens and the [shared message examples](reference/38-MessageDialogs.html). Sample names, menu labels and counts illustrate the prototype.
 
-Colors are CSS variables in `:root`. Font is Inter (loaded by an `@import` at the top of `styles.css`; self-host it if the app must work offline).
+## Approved changes since the original screens
 
-Every class and inline style in the 34 screens maps to a rule in `styles.css`: none are missing and none are left inline. This was checked by reading the files, not by rendering both versions side by side, so compare a few screens in a browser before relying on it.
+| Area | Current pattern |
+|---|---|
+| Navigation | Use [AppShell](../web/src/components/Shell.tsx). Administrators see Master lists, Master setup and Users and roles. The original Admin label is superseded. The signed-in name opens My account. Sign out is in the header. The footer uses the company name or falls back to the system name. |
+| Responsive layout | Default to the full sidebar from 1200px, compact icons from 768px to 1199px and an opening drawer below 768px. Users can toggle the desktop and tablet sidebar. Keep accessible names and keyboard focus when labels are hidden. |
+| Branding and authentication | Reuse BrandLogo with the configured system name. Centre sign-in, password and no-access screens. Self-service password change is available in My account. The earlier forced-change mockup does not define current reset policy. |
+| Master setup | Keep Branding, Security and Email configuration as separate sections. Edit one row at a time using the pencil, Save and Cancel. Mask the shared password. Display sender settings, application URL and Send test email. Technical SMTP credentials stay outside the UI. |
+| Document types | Reference 20 predates DEC-010. Show one alphabetical grid with Categories, Add category and All categories. Keep removable chips, search and status filtering. Omit the Group field and group headings. |
+| Messages | Use [ModalProvider and useModal](../web/src/components/Modal.tsx) for shared notifications, conflicts and confirmations. Keep field validation beside the control. Use Keep editing and Discard when leaving changed records. A clean or reverted form, explicit Cancel and successful save need no warning. |
 
-Not in the prototype and therefore not styled: hover and pressed states, a collapsing sidebar for narrow screens, and a light theme. Section 15 adds optional keyboard focus outlines and a disabled button style.
+## Shared components and styles
 
-The structure chart in the reference screens is drawn as SVG. For React Flow, use the `org-node` and `org-edge` classes in section 13.
+- Import [styles.css](styles.css) once from [the React entry point](../web/src/main.tsx). It includes the approved responsive, authentication, dialog and grid extensions. Use `:root` tokens including `--scrim`. Avoid inline styles, new colour literals and parallel stylesheets.
+- Reuse [Button, Card, FormField, FieldMessage and PageHeader](../web/src/components/ui.tsx) and [DataTable, Selection, StatusPill, Pager and Dialog](../web/src/components/admin.tsx). Use the existing native inputs and selects inside the approved patterns. Selection pairs a select with removable chips.
+- Use `lucide-react` 1.94.0 (ISC) for icons. Keep text alternatives on icon-only actions. Preserve section 15 focus outlines and disabled states. Inter loads by CSS import. Only the dark theme is implemented.
+- The structure chart in the prototype is SVG. For a future approved React Flow implementation, refer to `org-node` and `org-edge` in section 13.
+
+## Verification
+
+Run `npm --prefix web run lint` for the UI guard and `./scripts/verify.ps1` for the full suite. Check equivalent controls and interactions separately from functional results. Compare the intended changes at 1360px and inspect phone and tablet layouts where relevant. The [browser tests](../web/tests) compare selected computed styles and capture screenshots for visual inspection. They do not assert pixel identity. The suite blocks the external font request in comparisons so both views use the same fallback.

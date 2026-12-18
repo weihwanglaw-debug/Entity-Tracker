@@ -1,5 +1,25 @@
 # EntityHub data model
 
+## Current state through migration 007
+
+See the [decision register](company-tracking-system-requirements.md#decision-register) for scope. Migration sections below describe changes at the time each migration ran. Later migrations supersede earlier behaviour.
+
+| Data | Current storage and behaviour |
+|---|---|
+| Sign-in | `users.password_hash` stores a salted hash. Login failures are keyed by a digest of the normalised email. Session records contain token digests, idle activity, absolute expiry and the user security version. |
+| Reset | `security_email_settings.reset_secret` is reversible using ASP.NET Core Data Protection because the server must email the shared value. Preserve the key ring. Each successful reset stores a freshly salted user hash, advances the security version and clears `must_change_password`. The email advises a change. |
+| Email | Sender name, sender address and application URL remain in PostgreSQL. Migration 005 removed SMTP connection fields. Host, port, username, password and STARTTLS configuration live in ignored `.local/appsettings.json`. Never include this file in Git. |
+| Branding and lists | `system_settings` supplies branding. Logos are validated PNGs. Document types use category links and have no group column after 007. |
+
+### What runs during provisioning
+
+1. The [migration runner](../api/database/Database.cs) applies pending SQL files in order and checks earlier checksums. The [lookup seed](../database/seed/lookups.sql) runs whenever both companies and categories are empty.
+2. If this run applied 006, the runner calls the separate [master seed](../database/seed/master.sql) after schema migrations and lookup seeding, within the same transaction. Applying 007 alone does not repeat the seed. The sample rows are outside the migration SQL, but the runner invokes them automatically.
+3. [Administrator setup](../scripts/seed.ps1) prompts for credentials and creates the first account only when no users exist. Skipping that step does not suppress the other seeds.
+
+**DEC-011 is pending.** A fresh production database follows these same paths today. Back up before upgrading and review provisioning before using live data. Never edit an applied migration to change its seed behaviour.
+
+
 ## 001_foundation.sql · AR-13, AR-18, AR-19, NV-04
 
 PostgreSQL 18. Apply migrations in filename order using the provisioning connection. Each batch takes a transaction advisory lock and checks SHA-256 digests of applied SQL with line endings normalised to LF. Add a migration for each change. Never edit applied migrations.
@@ -14,7 +34,7 @@ PostgreSQL 18. Apply migrations in filename order using the provisioning connect
 | login_attempts | SHA-256 digest of normalised email | Failure count, window start and lock expiry. Separate request limits apply per source IP. |
 | admin_activity_log | Identity id, actor_id, record_id, action and timestamp | Append-only activity with optional JSON before/after values. No credentials or tokens. |
 
-The initial administrator is created once with a prompted password. The seed transaction creates the reserved role, user, membership and creation record together. The runtime account has no schema privileges, no role or membership write permission and no activity-log update or delete permission.
+The initial administrator is created once with a prompted password. The seed transaction creates the reserved role, user, membership and creation record together. At migration 001 the runtime account could not write roles or memberships. Migration 002 adds restricted writes. The activity log remains append-only.
 
 The application and test databases use separate login roles. Tests validate database names before writing fixtures. Fixtures use reserved example.test addresses. The test suite may accumulate disabled test users and events.
 
@@ -53,6 +73,8 @@ Back up and verify the database before migration. To undo a branding edit, resto
 
 ## 004_security_email_settings.sql · AR-13, AR-18, AR-19, NV-04
 
+**Historical behaviour.** Migration 005 supersedes the credential location and mandatory password change described here.
+
 security_email_settings contains one row referencing the branding singleton. It has its own version, updated_at and updated_by. The runtime role can select and update it. No passwords are seeded. ASP.NET Core Data Protection protects the reset password, SMTP username and SMTP password with separate purposes. The host and port default to mail.smtp2go.com and 2525. Other columns hold the sender name, sender email and HTTPS application URL.
 
 GET and PUT /api/v1/system-settings/email are administrator-only. GET returns configured flags for protected values. PUT edits one allowlisted key with If-Match. POST /api/v1/system-settings/test-email uses the signed-in administrator's address. POST /api/v1/users/{id}/reset-password takes the current user record version and no password body. Both writes and email actions require CSRF protection. Activity entries omit secrets and email bodies.
@@ -70,7 +92,7 @@ The existing categories table remains the single source for roles and default ca
 | Table | Fields and constraints |
 |---|---|
 | obligation_types | Unique name and nullable category_id with restricted deletion |
-| document_types | Unique name, heading, needs_expiry and optional positive maximum_age_days. Expiry and maximum age cannot coexist. |
+| document_types | Unique name, heading (removed in 007), needs_expiry and optional positive maximum_age_days. Expiry and maximum age cannot coexist. |
 | document_type_categories | Composite document_id and category_id. Deleting the type removes its links. Referenced categories cannot be deleted. |
 | reminder_types | Unique name, description, positive overdue_days and optional positive escalation_days |
 | reminder_steps | Composite reminder_id and nonnegative days_before, positive repeat_days. Cascade on removal of the parent. |

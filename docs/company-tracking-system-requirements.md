@@ -1,9 +1,30 @@
 # Company Tracking System: Requirements, Structure and Plan
 
-Status: Draft v4 (whiteboard notes, follow-up discussion, answers to open questions)
+**Review baseline — 18 December 2026.** Phase 1 steps A, B and C are implemented through `3da71e2`. Start with the [decision register](#decision-register) and [delivery scope](#delivery-scope). The functional catalogue includes future work. A requirement or prototype alone does not establish that a feature has shipped.
+
 Items marked **(Assumption)** need confirmation.
 
 ---
+
+## Decision register
+
+Approved entries supersede earlier proposals and conflicting prototype details. Approval records a product choice and does not certify production readiness. Review implementation gaps and remaining risks separately.
+
+| ID | Status | Current decision and scope |
+|---|---|---|
+| DEC-001 | Approved | React, TypeScript and Vite use a generated client for the ASP.NET Core 10 REST API under `/api/v1`. Npgsql connects to PostgreSQL 18. Version every schema change. |
+| DEC-002 | Approved | Email and password sign-in. Administrators set initial passwords. The configured range is 6–128 characters with no composition rules. This replaces the proposed 15-character minimum. |
+| DEC-003 | Approved | System administrators can reset another active user from the list or profile after confirmation. Use the shared password configured in Master setup and email it to that user. No shared password ships with the project. |
+| DEC-004 | Approved | Successful resets invalidate existing sessions. The email recommends changing the password under My account. There is no forced change or automatic expiry of the shared password. This supersedes the earlier mandatory change. |
+| DEC-005 | Approved | SMTP is limited to password resets and confirmed test messages to the signed-in administrator. Technical settings belong in ignored local JSON. Sender details and application URL remain in Master setup. Business reminder delivery is deferred. |
+| DEC-006 | Approved | Use separate Users and roles, Master setup and Master lists entries for System administrators. Use the signed-in name in the header for My account. See NV-01–NV-04. |
+| DEC-007 | Approved | The system name, optional company name and raster logo are configurable. Public branding supplies the sign-in page. Private settings stay administrator-only. |
+| DEC-008 | Approved | Extend the shared stylesheet for responsive navigation, centred authentication, header and footer. Use Lucide icons and design tokens. |
+| DEC-009 | Approved | Reuse shared message dialogs. On leaving a changed record offer Keep editing or Discard. Explicit Cancel discards directly. Browser exits use the native warning. |
+| DEC-010 | Approved | Document types support multiple categories, alphabetical display and category filtering. Remove the separate group. Certificate of Incorporation follows ordinary active status. |
+| DEC-011 | Pending review | Separate fictional sample data from production provisioning. The current migration runner still loads samples automatically. No production opt-out has been implemented. |
+
+See the [project README](../README.md) for security controls, risks and commit history. When a decision changes, update this register and affected requirements together.
 
 ## 1. Purpose and Background
 
@@ -59,7 +80,7 @@ Priority: **M** = Must, **S** = Should, **C** = Could.
 | CM-02 | Fields: company name, registration number, country of incorporation, date of incorporation | M |
 | CM-03 | Status with effective date (e.g. Active, Dormant, In liquidation, Struck off) and status history | M |
 | CM-04 | Nature of business using industry classification (SSIC for Singapore; configurable scheme per country) | M |
-| CM-05 | Certificate of Incorporation: number and attached document (separate from the Certificate of Incumbency, see DR-06) **(Tracking is admin-configurable)** | M |
+| CM-05 | Certificate of Incorporation: number and attached document (separate from the Certificate of Incumbency, see DR-06) | M |
 | CM-06 | Financial year end per company | M |
 | CM-07 | Registered address, entity type, reporting currency | S |
 | CM-08 | Group structure link (parent, subsidiary, branch) | S |
@@ -185,13 +206,13 @@ Access is role-based. A role holds access blocks that pair companies with catego
 | AR-10 | Reports, search, the dashboard, alerts and AI features respect the same access | M |
 | AR-11 | When creating a task, the user sees only the categories they can manage for the selected company; when uploading a document, likewise | M |
 | AR-12 | Removing a user from a role or block takes effect immediately: the user loses visibility of tasks, documents and alerts, and stops receiving role-based emails. Changes to roles are logged | M |
-| AR-13 | Single sign-on and multi-factor authentication | S |
+| AR-13 | Single sign-on and multi-factor authentication remain future objectives. Current sign-in uses email and password under DEC-002–DEC-005 | S |
 | AR-14 | Users module: list of users with their roles and status (Active, Disabled, No role); create, edit and disable users | M |
 | AR-15 | A user is attached to one or more roles from the user page; the page shows a read-only summary of the companies, categories and profile editing the user has, and which role gives it | M |
 | AR-16 | Roles module: a list of roles and a role detail page with Access, Users and History tabs | M |
 | AR-17 | A role with users cannot be deleted until it is empty | S |
 | AR-18 | A user with no role sees nothing | M |
-| AR-19 | A built-in System administrator role can access and do everything including the Admin area. It cannot be edited or deleted, at least one person must hold it, and its actions are logged. Administration access is separate from company and category access | M |
+| AR-19 | The built-in System administrator has unrestricted access, including all three administration menus. The role cannot be edited or deleted. At least one active administrator able to sign in must remain. Log administrative changes. Company and category grants alone never confer administration | M |
 
 ### 3.10.1 Sample Role
 | Block | Companies | Categories | Can edit company profile |
@@ -271,7 +292,7 @@ Approval workflow is not part of this stage.
 | DT-01 | Admins manage a single alphabetical list of document types. Show Categories alongside the name, expiry settings and status. | M |
 | DT-02 | Each type has categories, whether an expiry date is needed, an optional maximum age that raises an alert (for example the Certificate of Incumbency), and a status | M |
 | DT-03 | A document type can have several categories. The All categories filter shows every type. Selecting one category shows each matching type once, including types that also have other categories. Combine this filter with name search and status. | M |
-| DT-04 | Certificate of Incumbency maximum age and whether the Certificate of Incorporation is tracked are settings on the document type | M |
+| DT-04 | Configure maximum age on Certificate of Incumbency. Certificate of Incorporation is an ordinary document type usable when active, with no tracking switch | M |
 
 ### 3.16 Entity Information
 | ID | Requirement | Pri |
@@ -348,10 +369,10 @@ Approval workflow is not part of this stage.
 ### 3.25 Menu Structure
 | ID | Requirement | Pri |
 |---|---|---|
-| NV-01 | Left menu: Dashboard, Companies, People, Compliance, Alerts, Documents, Reports, Master lists, Admin | M |
-| NV-02 | Admin holds system settings: Users, and Roles and access (including the built-in System administrator role) | M |
+| NV-01 | Sidebar order is Dashboard, Companies, People, Compliance, Alerts, Documents, Reports, Master lists, Master setup, Users and roles. Show permitted items only. Unreleased modules are unavailable | M |
+| NV-02 | Users and roles contains Users and Roles and access. Master setup groups Branding, Security and Email configuration. The header links to My account and Sign out. My account shows roles, access and Change password | M |
 | NV-03 | Master lists holds the configurable lists: Obligation types, Reminder types, Categories, Document types, Service providers | M |
-| NV-04 | A user sees only the menu items and companies their roles allow | M |
+| NV-04 | The server enforces permissions. Only System administrators see and manage the three administration areas. Business data follows company and category grants. Accounts without roles see No access yet and Sign out | M |
 
 ### 3.26 Known Limitations at This Stage
 - There is no read-only access level: anyone with a category on a company can view and edit its tasks and documents.
@@ -375,7 +396,7 @@ AI is an add-on. The core system must work without it.
 | AI-04 | Inconsistency checks (shareholding not 100%, expired director on a resolution) | Fewer errors | C |
 | AI-05 | Meaning-based search across documents, with cited passages | Faster audit and due diligence | C |
 
-### 4.2 AI Agent Features (Phase 3, narrow workflows)
+### 4.2 AI Agent Features (future, narrow workflows)
 | ID | Workflow | Behavior |
 |---|---|---|
 | AG-A1 | New company onboarding | Read incorporation and incumbency certificates, create draft record, propose applicable obligations, list missing items |
@@ -410,6 +431,8 @@ AI is an add-on. The core system must work without it.
 ---
 
 ## 5. Non-Functional Requirements
+
+These are deployment targets. SSO, MFA and production hosting controls have not been delivered in Phase 1.
 
 | Area | Requirement |
 |---|---|
@@ -487,7 +510,7 @@ AI is an add-on. The core system must work without it.
 ```
  Users (browser)
       |
- Web Frontend  ----  Authentication (SSO / MFA)
+ Web Frontend  ----  Authentication (email and password today, SSO / MFA later)
       |
  API / Application Layer
    |-- Company, Party, Agreement, Governance, Compliance modules
@@ -518,8 +541,8 @@ AI is an add-on. The core system must work without it.
 10. Audit
 11. AI Services (later)
 
-### 7.3 Technology (Suggestion)
-**(Assumption)** A .NET backend with a React/TypeScript frontend, **PostgreSQL** as the main database (with pgvector for later document search), a background job scheduler for alerts, and an encrypted file store for documents. This runs on an office server or a Singapore-based provider.
+### 7.3 Technology
+The implemented stack is recorded in DEC-001. Hosting remains open. The later design calls for a background scheduler, encrypted document storage and pgvector for future search.
 
 ### 7.4 Hosting Options (Decision Pending)
 
@@ -563,18 +586,32 @@ Plan: set up a server in the office with daily backups. Daily backups are a good
 
 ## 8. Implementation Plan
 
-Durations are rough and depend on team size. Confirm after estimating.
+### Delivery scope
 
-### Phase 0: Discovery and Design
+| Stage | Status | Deliverables |
+|---|---|---|
+| Phase 1A | Implemented | Shell, routing, shared components, authentication, database, API and tests |
+| Phase 1B | Implemented | Users, roles, access blocks, membership and history, server-side access checks and a read-only company lookup. Follow-up decisions added account navigation, branding, Master setup and reset email. |
+| Phase 1C | Implemented | Categories, obligation types, reminder types, document types and service providers. Provider expiry warnings appear in the list. |
+
+**Phase 2 proposal — awaiting approval.** The proposed sequence is company profiles, a shared people register, shareholders, directors and officers, beneficial owners, relationships and an ownership chart, then banking, risk, providers, assets and corporate secretarial records. The company lookup in Phase 1 does not implement company profiles.
+
+**Other future work.** Documents and versions, compliance tasks and reminders, business alerts and emails, dashboards, reports, exports, spreadsheet import and broader audit history remain outside Phase 1. Later numbering and scheduling are open. AI requires separate approval and security review.
+
+### Earlier roadmap for context
+
+The following draft recorded planning targets before the Phase 1 scope was narrowed. Its phase numbers, timing and pilot deliverables are historical. Use the delivery table above for current scope.
+
+#### Earlier phase 0 — Discovery and Design
 - Confirm requirements, roles, jurisdictions and document handling (upload vs link)
 - List the first set of countries and their obligations
-- Agree on hosting (office server or Singapore-based provider), data residency per country, and an AI provider and AI policy (needed before Phase 3)
+- Agree on hosting (office server or Singapore-based provider), data residency per country, and an AI provider and AI policy (needed before AI work)
 - Estimate volumes from existing spreadsheets and folders (companies, users, documents per year)
 - Design the data model, permission model and UI wireframes
 - **Output**: signed-off requirements, data model, prioritized backlog
 
-### Phase 1: Core Foundation (MVP)
-The first version includes all requirements in the stakeholder document: obligation types and reminder types, document types and categories, people register, beneficial owners, banking, risk, corporate secretarial transactions, assets, relationships and service providers.
+#### Earlier phase 1 — Core Foundation (MVP)
+The original pilot target covered obligation types and reminder types, document types and categories, people register, beneficial owners, banking, risk, corporate secretarial transactions, assets, relationships and service providers.
 
 - Authentication, roles, scoped access
 - Company, shareholder, director, secretary and agent records with history
@@ -589,29 +626,29 @@ The first version includes all requirements in the stakeholder document: obligat
 - Data import from existing spreadsheets
 - **Output**: a usable system for a pilot group of companies
 
-### Phase 2: Jurisdictions, Alerts and Reporting
+#### Earlier phase 2 — Jurisdictions, Alerts and Reporting
 - Full jurisdiction rule management
-- Auto-generated recurring obligations
-- Escalations, acknowledge and snooze
+- Recurring obligations. OB-06 requires confirmation before creating the next occurrence.
+- Escalation and acknowledgement. AL-08 excludes snooze.
 - Group structure and ownership views
 - Dashboards, scheduled reports
 - Calendar export
 - **Output**: multi-country rollout
 
-### Phase 3: AI Model Features
+#### Earlier phase 3 — AI Model Features
 - Document extraction with human review
 - Plain-language questions on structured data
 - Summaries and inconsistency checks
 - Security review and pilot before real documents are used
 - **Output**: reduced data entry, easier information retrieval
 
-### Phase 4: Advanced AI and Agents
+#### Earlier phase 4 — Advanced AI and Agents
 - Meaning-based document search using pgvector (ingestion pipeline: text extraction, chunking, embedding, permission-aware search)
 - Narrow agent workflows: onboarding, overdue follow-up, audit pack, weekly monitoring
 - Approval steps and full activity logging
 - **Output**: automated preparation of routine work, with people approving
 
-### Phase 5: Continuous Improvement
+#### Earlier phase 5 — Continuous Improvement
 - User feedback, rule updates per jurisdiction, performance tuning, new integrations
 
 ### Rollout Approach
@@ -660,21 +697,21 @@ The first version includes all requirements in the stakeholder document: obligat
 | Users | Internal only |
 | Alert rules | Configurable by admin |
 | Jurisdiction rules | Configured by admin, reviewed by compliance |
-| Certificate of Incumbency freshness, Certificate of Incorporation tracking | Configurable by admin |
+| Certificate settings | See DT-04. Only Certificate of Incumbency has a seeded maximum age |
 | Hosting | Local office server, or a Singapore-based provider (to be decided) |
 | ESR | Economic Substance Return (latest confirmation from SY Heng) |
 | Person in charge | A name for record only, not linked to a user |
 | Company shareholders | Always companies already in the system |
 | Categories | Master list managed by admins, multi-select on documents and tasks |
-| Access | Company plus category; company information has its own None / View / Edit |
-| Multi-category items | Visible to anyone with access to any one of the categories |
+| Access | Within a block, companies and categories are paired. Company access allows profile viewing. The profile edit toggle controls changes |
+| Multi-category items | Require the company and at least one matching category in the same block |
 | Obligations | Added inside each company with frequency and reminder type; reminder types are an admin list; no master obligation rules by country |
-| Task statuses | Pending, In progress, Filed (submitted, outcome unknown), Closed (settled); Overdue, Due soon and Escalated are automatic flags. Approval is not part of this stage |
+| Task statuses | Pending, In progress, Filed and Closed are prototype examples. Final values and closing behaviour remain open under section 11.2. Overdue, Due soon and Escalated are automatic flags. |
 | Assets | Tracked as asset records and as documents |
 | Trusts, foundations, partnerships | Out of scope; relationships such as joint venture between companies are in scope |
 | Structure chart | Part of the company Overview; one selected company, one step out; companies the user cannot open show as "Other company" |
-| First version | Includes all requirements in the stakeholder document |
-| Menu | Admin holds users and roles; Master lists holds reminder types, obligation types, categories, document types and service providers |
+| First version | Phase 1 covers steps A–C in section 8. The wider pilot scope remains future work |
+| Menu | See NV-01–NV-04 and DEC-006 for the three administration areas and account navigation |
 | Sensitive data | No sensitive-field or sensitive-document marking at this stage; access is controlled by role only |
 | Filing and closing | Done on the task page by changing the status |
 | Role access | Blocks of companies and categories plus a Can edit company profile toggle; a category on a company means view and edit; no read-only level |
@@ -688,9 +725,9 @@ The first version includes all requirements in the stakeholder document: obligat
 1. Final list of countries and which obligations apply to each (to be entered by admins with compliance review).
 2. Number of companies, users and documents per year (estimate from current spreadsheets and folders).
 3. Office server versus Singapore-based provider (see section 7.4), and data residency limits per country (legal to confirm).
-4. AI provider and AI policy (none yet; needed before Phase 3).
+4. AI provider and AI policy (none yet; needed before AI work).
 5. Retention periods per document type and country (legal or compliance to confirm).
-6. Integrations: none for now; revisit identity provider (SSO) and email.
+6. Identity provider, MFA and business email delivery. Administrative SMTP is covered by DEC-005.
 7. Who are the first admins and who maintains the reminder types?
 8. Legal and data-protection review of storing personal details (ID numbers, addresses, dates of birth) and bank account numbers, which differs between the countries involved.
 9. The process behind PEP and sanctions status and the entity risk rating scale: who sets them and what evidence is kept.
