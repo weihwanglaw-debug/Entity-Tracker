@@ -58,3 +58,7 @@ security_email_settings contains one row referencing the branding singleton. It 
 GET and PUT /api/v1/system-settings/email are administrator-only. GET returns configured flags for protected values. PUT edits one allowlisted key with If-Match. POST /api/v1/system-settings/test-email uses the signed-in administrator's address. POST /api/v1/users/{id}/reset-password takes the current user record version and no password body. Both writes and email actions require CSRF protection. Activity entries omit secrets and email bodies.
 
 The reset stages a newly salted password hash, increments security_version and version, sets must_change_password and records the audit event in one transaction. SMTP submission occurs before commit with a 12-second timeout. Submission failure rolls back the reset. SMTP and PostgreSQL cannot commit atomically. An accepted message can be delayed or bounce. Preserve the key ring when restoring a verified backup. Reverting code cannot restore a user's previous password.
+
+## 005_file_smtp.sql · AR-18, AR-19
+
+The local JSON file now supplies the SMTP connection settings. Back up before applying 005 and provision any required credentials separately. This removes the four SMTP columns, preserving the encrypted default password, sender details, URL and version. The API rejects obsolete SMTP keys. Reset invalidates prior sessions and clears must_change_password. Changing the password is now advisory.

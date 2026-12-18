@@ -2964,13 +2964,9 @@
       "DeliverySettings": {
         "required": [
           "version",
-          "host",
-          "port",
           "senderName",
           "senderEmail",
           "applicationUrl",
-          "hasUsername",
-          "hasPassword",
           "hasDefault"
         ],
         "type": "object",
@@ -2983,17 +2979,6 @@
             ],
             "format": "int64"
           },
-          "host": {
-            "type": "string"
-          },
-          "port": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
           "senderName": {
             "type": "string"
           },
@@ -3002,12 +2987,6 @@
           },
           "applicationUrl": {
             "type": "string"
-          },
-          "hasUsername": {
-            "type": "boolean"
-          },
-          "hasPassword": {
-            "type": "boolean"
           },
           "hasDefault": {
             "type": "boolean"

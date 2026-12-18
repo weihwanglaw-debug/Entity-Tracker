@@ -51,7 +51,7 @@ export function App() {
       <Routes>
         {account.menu.includes('Users and roles') && <>
           <Route path="/admin" element={<Navigate to="/admin/users" replace />} />
-          <Route path="/admin/users" element={<Users />} />
+          <Route path="/admin/users" element={<Users account={account} />} />
           <Route path="/admin/users/:id" element={<UserDetail config={config} account={account} />} />
           <Route path="/admin/roles" element={<Roles />} />
           <Route path="/admin/roles/:id" element={<RoleDetail />} />

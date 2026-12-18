@@ -64,13 +64,9 @@ export type Csrf = {
 
 export type DeliverySettings = {
     version: number | string;
-    host: string;
-    port: number | string;
     senderName: string;
     senderEmail: string;
     applicationUrl: string;
-    hasUsername: boolean;
-    hasPassword: boolean;
     hasDefault: boolean;
 };
 

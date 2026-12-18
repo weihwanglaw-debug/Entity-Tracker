@@ -27,17 +27,17 @@ Use PowerShell 7 from the project root, Node 24 with npm, .NET SDK 10, PostgreSQ
 3. Enter a fictional administrator email and a private password of 6–128 characters twice. If provisioning was already completed, run `./scripts/seed.ps1` alone. Rerunning seeding does not reset credentials.
 4. Run `npm --prefix web run build` then `./scripts/run.ps1`. Open https://localhost:7143. Stop with Ctrl+C.
 
-The application reads branding from PostgreSQL and security settings from api/appsettings.json. Existing installations must apply migrations through 004 before starting this release. It uses secure same-origin cookies. Never serve the repository as a static directory. Only web/dist is served by the API. Hosting and external identity providers remain unconfigured. Only test and reset email are supported.
+The application reads branding from PostgreSQL and security settings from api/appsettings.json. Existing installations must apply migrations through 005 before starting this release. It uses secure same-origin cookies. Never serve the repository as a static directory. Only web/dist is served by the API. Hosting and external identity providers remain unconfigured. Only test and reset email are supported.
 
 ## Password resets and email
 
 Under Master setup, use the pencil on each row, then the check mark to save or the cross to cancel. Configure the following before resetting anyone's password.
 
 1. Under Security enter a shared default password (6–128 characters). No default is shipped. Every recipient learns this password, so any recipient could access another account awaiting a password change if they know its email address. Use only in an environment where this risk is acceptable.
-2. Under Email configuration verify the SMTP host and port. STARTTLS is mandatory. Enter the SMTP username before its password. Changing the host or port clears both credentials. Changing the username clears the password.
+2. Set Email.Smtp in the ignored project-root file .local/appsettings.json. Use Host (mail.smtp2go.com), Port (2525), Username, Password and EnableSsl (true for mandatory STARTTLS). Protect the file with Windows account permissions. Restart the API after changing it. No credentials are shipped.
 3. Set the verified sender email, optional sender name and HTTPS base URL reachable by users. A localhost URL works only on the computer hosting the application.
 4. Send test email submits a message to your signed-in address after confirmation. Check the inbox. Server acceptance alone does not guarantee delivery.
-5. In Users and roles open another active user and confirm Reset password after reviewing the saved email. The service sends the shared temporary password in plain text inside the email. Existing sessions stop working on success. The user must choose a different password and sign in again. If SMTP submission fails the password update rolls back. A timeout or database commit failure can leave an email in transit without a completed reset. Verify the outcome before retrying.
+5. In Users and roles use Reset password on another active user’s row or profile and confirm after reviewing the saved email. The service sends the shared temporary password in plain text inside the email. Existing sessions stop working on success. The email recommends changing the password in My account. Users can continue with the shared password indefinitely. If SMTP submission fails the password update rolls back. A timeout or database commit failure can leave an email in transit without a completed reset. Verify the outcome before retrying.
 
 Changing the default affects subsequent resets only. Preserve the ASP.NET Core Data Protection key ring with the hosting identity. If keys are lost, re-enter protected settings. Never commit credentials or key material.
 

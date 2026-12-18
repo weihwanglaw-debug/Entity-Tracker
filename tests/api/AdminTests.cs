@@ -16,7 +16,7 @@ public class AdminTests
         public int Count;
         public string Body = "";
         public string To = "";
-        public Task Send(DeliverySettings settings, string username, string password, string recipient, string subject, string body)
+        public Task Send(DeliverySettings settings, string recipient, string subject, string body)
         {
             if (Fail) throw new System.Net.Mail.SmtpException("Local test refusal");
             Count++;
@@ -193,21 +193,20 @@ public class AdminTests
         Assert.Equal(HttpStatusCode.BadRequest, (await Send(admin, "PUT", settingsPath, new SettingEdit("defaultPassword", "short"), delivery.Version)).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await Send(admin, "PUT", settingsPath, new SettingEdit("applicationUrl", "http://example.test"), delivery.Version)).StatusCode);
         var temporary = Guid.NewGuid().ToString("N")[..6];
-        var secret = Guid.NewGuid().ToString("N");
-        foreach (var item in new SettingEdit[] { new("host","mail.example.test"), new("username",stamp),
-            new("smtpPassword",secret), new("senderEmail","sender@example.test"), new("applicationUrl","https://app.example.test"),
+        Assert.Equal(HttpStatusCode.BadRequest, (await Send(admin, "PUT", settingsPath, new SettingEdit("host","mail.example.test"), delivery.Version)).StatusCode);
+        foreach (var item in new SettingEdit[] { new("senderEmail","sender@example.test"), new("applicationUrl","https://app.example.test"),
             new("defaultPassword",temporary) })
         {
             var response = await Send(admin, "PUT", settingsPath, item, delivery.Version);
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             var text = await response.Content.ReadAsStringAsync(Token);
-            Assert.DoesNotContain(secret, text);
+            Assert.DoesNotContain("smtp", text);
             Assert.DoesNotContain(temporary, text);
             delivery = (await response.Content.ReadFromJsonAsync<DeliverySettings>(Token))!;
         }
-        Assert.True(delivery.HasDefault && delivery.HasUsername && delivery.HasPassword);
-        Assert.True((bool)(await Sql(db, "SELECT reset_secret<>@p AND smtp_secret<>@s FROM security_email_settings",
-            ("p",temporary),("s",secret)).ExecuteScalarAsync(Token))!);
+        Assert.True(delivery.HasDefault);
+        Assert.True((bool)(await Sql(db, "SELECT reset_secret<>@p FROM security_email_settings",
+            ("p",temporary)).ExecuteScalarAsync(Token))!);
         Assert.Equal(HttpStatusCode.NoContent, (await Send(admin, "POST", "system-settings/test-email")).StatusCode);
         Assert.Equal(email, inbox.To);
         Assert.DoesNotContain(temporary, inbox.Body);
@@ -224,8 +223,8 @@ public class AdminTests
         Assert.Equal(2, inbox.Count);
         Assert.Equal(HttpStatusCode.Unauthorized, (await staff.GetAsync("/api/v1/auth/me", Token)).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await Send(staff, "POST", "auth/login", new LoginInput(login.Email, temporary))).StatusCode);
-        Assert.True((await Get<Account>(staff, "auth/me")).MustChangePassword);
-        Assert.Equal(HttpStatusCode.Forbidden, (await staff.GetAsync("/api/v1/auth/me/access", Token)).StatusCode);
+        Assert.False((await Get<Account>(staff, "auth/me")).MustChangePassword);
+        Assert.Equal(HttpStatusCode.OK, (await staff.GetAsync("/api/v1/auth/me/access", Token)).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await Send(staff, "POST", "auth/change-password", new PasswordInput(temporary,temporary))).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await Send(staff, "POST", "auth/change-password", new PasswordInput(temporary,login.Password))).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await Send(staff, "POST", "auth/login", new LoginInput(login.Email,temporary))).StatusCode);

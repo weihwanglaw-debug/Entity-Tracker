@@ -7,6 +7,11 @@ using Npgsql;
 
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = args, WebRootPath = "../web/dist" });
 var config = builder.Configuration;
+var localMail = new ConfigurationBuilder()
+    .SetBasePath(Path.GetFullPath("..", builder.Environment.ContentRootPath))
+    .AddJsonFile(".local/appsettings.json", optional: true)
+    .Build();
+builder.Services.AddSingleton(localMail.GetSection("Email:Smtp").Get<SmtpSettings>() ?? new SmtpSettings());
 var security = config.GetRequiredSection("Security").Get<Security>()!;
 var credentials = new Credentials(security);
 var export = args.Contains("export-openapi");

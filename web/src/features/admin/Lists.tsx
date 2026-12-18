@@ -1,4 +1,4 @@
-import { useUnsaved } from '../../components/Modal'
+import { useUnsaved, useModal } from '../../components/Modal'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import * as api from '../../api/generated'
@@ -13,7 +13,21 @@ async function loadRoles(key: string) {
   return (await api.listRoles({ query: JSON.parse(key), throwOnError: true })).data
 }
 
-export function Users() {
+export function ResetPassword({ user, discard }: { user: api.UserView; discard?: () => void }) {
+  const modal = useModal()
+  const action = useAction()
+  async function reset() {
+    if (!await modal.leave()) return
+    discard?.()
+    if (!await modal.confirm({ title: 'Reset password?', kind: 'warn', action: 'Reset password', danger: true,
+      body: 'Send the default password to ' + user.name + ' (' + user.email + ')? This ends their sessions. The email will recommend changing the password.' })) return
+    await api.resetPassword({ path: { id: user.id }, headers: await headers(user.version), throwOnError: true })
+    action.saved('Password reset and email submitted')
+  }
+  return <Button disabled={action.busy} onClick={() => action.run(reset)}>Reset password</Button>
+}
+
+export function Users({ account }: { account: api.Account }) {
   const navigate = useNavigate()
   const [filters, set] = useState({ Search: '', role: '', status: '', Page: 1 })
   const options = useData(roles, '')
@@ -38,7 +52,8 @@ export function Users() {
       {data.items.map(u => <tr key={u.id}><td>{u.name}</td><td>{u.email}</td>
         <td>{u.roles.length ? u.roles.map(id => <span key={id} className="chip">{label(options.data ?? [], id)}</span>) :
           <span className="sub">None yet</span>}</td>
-        <td><StatusPill status={u.status!} /></td><td><Button onClick={() => navigate('/admin/users/' + u.id)}>Open</Button></td></tr>)}
+        <td><StatusPill status={u.status!} /></td><td><div className="cluster"><Button onClick={() => navigate('/admin/users/' + u.id)}>Open</Button>
+          {u.enabled && account.email !== u.email && <ResetPassword user={u} />}</div></td></tr>)}
       {!data.items.length && <tr><td colSpan={5}>No matching users.</td></tr>}
     </DataTable><Pager page={filters.Page} total={Number(data.total)} change={Page => set({ ...filters, Page })} /></>}
     <div className="hint">A user sees nothing until at least one role is assigned.</div>

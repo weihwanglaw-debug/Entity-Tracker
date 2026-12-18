@@ -25,7 +25,7 @@ async function load() {
   const [brand, mail] = await Promise.all([getSettings({ throwOnError: true }), getDelivery({ throwOnError: true })])
   return { brand: brand.data, mail: mail.data }
 }
-type Row = { key: string; label: string; value?: string; secret?: boolean; configured?: boolean; fixed?: boolean; hint?: string }
+type Row = { key: string; label: string; value?: string; secret?: boolean; configured?: boolean; hint?: string }
 type Props = { update: (brand: Branding) => void }
 export function Settings({ update }: Props) {
   const { data, error } = useData(load, '')
@@ -56,14 +56,8 @@ function Editor({ brand, mail, update }: Props & Awaited<ReturnType<typeof load>
   const security: Row[] = [
     { key:'defaultPassword', label:'Default password', secret:true, configured:delivery.hasDefault,
       hint:'6–128 characters. This password is emailed to every user whose password you reset.' },
-    { key:'force', label:'Change password after reset', fixed:true, value:'Required at next sign-in' },
   ]
   const email: Row[] = [
-    { key:'host', label:'SMTP host', value:delivery.host, hint:'Changing the host clears the SMTP credentials.' },
-    { key:'port', label:'SMTP port', value:String(delivery.port), hint:'Changing the port clears the SMTP credentials.' },
-    { key:'username', label:'SMTP username', secret:true, configured:delivery.hasUsername, hint:'Changing the username clears the SMTP password.' },
-    { key:'smtpPassword', label:'SMTP password', secret:true, configured:delivery.hasPassword },
-    { key:'tls', label:'Encryption', fixed:true, value:'STARTTLS required' },
     { key:'senderName', label:'Sender name', value:delivery.senderName },
     { key:'senderEmail', label:'Sender email', value:delivery.senderEmail },
     { key:'applicationUrl', label:'Application URL', value:delivery.applicationUrl, hint:'Enter the HTTPS base URL users can reach.' },
@@ -139,7 +133,7 @@ function Editor({ brand, mail, update }: Props & Awaited<ReturnType<typeof load>
           <td><div className="setting-actions">{active ? <>
             <Button aria-label="Save" title="Save" disabled={busy || !dirty} onClick={() => action.run(save)}><Check size={18}/></Button>
             <Button aria-label="Cancel" title="Cancel" disabled={busy} onClick={() => edit()}><X size={18}/></Button>
-          </> : !row.fixed && <Button aria-label={'Edit ' + row.label} title={'Edit ' + row.label} disabled={busy}
+          </> : <Button aria-label={'Edit ' + row.label} title={'Edit ' + row.label} disabled={busy}
             onClick={async () => { if (await modal.leave()) edit(row) }}><Pencil size={16}/></Button>}</div></td>
         </tr>
       })}</DataTable>

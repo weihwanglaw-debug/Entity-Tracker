@@ -3,8 +3,8 @@ using System.Net.Mail;
 using System.Security.Cryptography;
 using static Database;
 
-public record DeliverySettings(long Version, string Host, int Port, string SenderName, string SenderEmail,
-    string ApplicationUrl, bool HasUsername, bool HasPassword, bool HasDefault);
+public record DeliverySettings(long Version, string SenderName, string SenderEmail,
+    string ApplicationUrl, bool HasDefault);
 public record SettingEdit(string Key, string Value);
 
 public sealed partial class AdminStore
@@ -14,12 +14,10 @@ public sealed partial class AdminStore
     public async Task<DeliverySettings> Delivery()
     {
         await using var reader = await Sql(db, """
-            SELECT version,smtp_host,smtp_port,sender_name,sender_email,application_url,
-                smtp_user<>'',smtp_secret<>'',reset_secret<>'' FROM security_email_settings
+            SELECT version,sender_name,sender_email,application_url,reset_secret<>'' FROM security_email_settings
             """).ExecuteReaderAsync();
         if (!await reader.ReadAsync()) throw new InvalidOperationException("Apply migration 004.");
-        return new(reader.GetInt64(0), reader.GetString(1), reader.GetInt32(2), reader.GetString(3),
-            reader.GetString(4), reader.GetString(5), reader.GetBoolean(6), reader.GetBoolean(7), reader.GetBoolean(8));
+        return new(reader.GetInt64(0), reader.GetString(1), reader.GetString(2), reader.GetString(3), reader.GetBoolean(4));
     }
 
     public async Task<IResult> EditDelivery(SettingEdit edit)
@@ -37,26 +35,6 @@ public sealed partial class AdminStore
             case "defaultPassword":
                 if (!credentials.ValidPassword(edit.Value)) return PasswordError();
                 assignment = "reset_secret=@value";
-                stored = Protector(edit.Key).Protect(edit.Value);
-                break;
-            case "host":
-                if (value.Length > 253 || Uri.CheckHostName(value) != UriHostNameType.Dns || !value.Contains('.'))
-                    return Invalid("value", "Enter the SMTP server name.");
-                assignment = "smtp_host=@value,smtp_secret='',smtp_user=''";
-                break;
-            case "port":
-                if (!int.TryParse(value, out var port) || port is < 1 or > 65535)
-                    return Invalid("value", "Enter a port from 1 to 65535.");
-                assignment = "smtp_port=@value,smtp_secret='',smtp_user=''";
-                stored = port;
-                break;
-            case "username":
-                assignment = "smtp_user=@value,smtp_secret=''";
-                stored = Protector(edit.Key).Protect(value);
-                break;
-            case "smtpPassword":
-                if (!current.HasUsername) return Invalid("value", "Set the SMTP username first.");
-                assignment = "smtp_secret=@value";
                 stored = Protector(edit.Key).Protect(edit.Value);
                 break;
             case "senderName":
@@ -96,27 +74,20 @@ public sealed partial class AdminStore
     async Task<IResult?> Deliver(string recipient, (Guid Id, string Name, long Version)? reset)
     {
         var settings = await Delivery();
-        if (!settings.HasUsername || !settings.HasPassword || settings.SenderEmail == "")
-            return Conflict("Complete SMTP credentials and sender email in Master setup first.");
+        if (settings.SenderEmail == "")
+            return Conflict("Set the sender email in Master setup first.");
         if (reset != null && (!settings.HasDefault || settings.ApplicationUrl == ""))
             return Conflict("Set the default password and application URL in Master setup first.");
         var brand = await GetSettings();
         try
         {
-            string username, password, temporary = "";
-            await using (var reader = await Sql(db, "SELECT smtp_user,smtp_secret,reset_secret FROM security_email_settings").ExecuteReaderAsync())
-            {
-                await reader.ReadAsync();
-                username = Protector("username").Unprotect(reader.GetString(0));
-                password = Protector("smtpPassword").Unprotect(reader.GetString(1));
-                if (reset != null) temporary = Protector("defaultPassword").Unprotect(reader.GetString(2));
-            }
             var subject = brand.ProductName + " – Test email";
             var body = "Your system administrator sent this message to test email delivery.";
             if (reset is { } target)
             {
+                var temporary = Protector("defaultPassword").Unprotect((string)(await Scalar("SELECT reset_secret FROM security_email_settings"))!);
                 var changed = await Execute("""
-                    UPDATE users SET password_hash=@hash,security_version=security_version+1,must_change_password=true,
+                    UPDATE users SET password_hash=@hash,security_version=security_version+1,must_change_password=false,
                         version=version+1,updated_at=now() WHERE id=@id AND version=@version AND enabled
                     """, ("hash", credentials.Hash(temporary)), ("id", target.Id), ("version", target.Version));
                 if (changed == 0) return Stale();
@@ -125,7 +96,7 @@ public sealed partial class AdminStore
                 body = PasswordResetEmail.Body(brand, target.Name, temporary, settings.ApplicationUrl + "/sign-in");
             }
             // AdminStore.Run rolls back the staged reset if the relay does not accept the message.
-            await mail.Send(settings, username, password, recipient, subject, body);
+            await mail.Send(settings, recipient, subject, body);
             return null;
         }
         catch (CryptographicException) { return Conflict("Re-enter protected settings in Master setup."); }

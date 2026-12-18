@@ -1,4 +1,5 @@
 import { useUnsaved, sameIds, useModal } from '../../components/Modal'
+import { ResetPassword } from './Lists'
 import { AccessSummary } from '../account/Account'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
@@ -52,14 +53,6 @@ function Editor({ user, grants, available, firms, groups, config, account }: Pro
       body: { name: user.name, email: user.email, roles: user.roles, enabled: !user.enabled } })
     action.saved(user.enabled ? 'User disabled' : 'User reactivated')
   }
-  async function resetPassword() {
-    if (!user || !await modal.leave()) return
-    discardEdits()
-    if (!await modal.confirm({ title: 'Reset password?', kind: 'warn', action: 'Reset password', danger: true,
-      body: 'Send the default password to ' + user.name + ' (' + user.email + ')? This ends their sessions and requires a new password at next sign-in.' })) return
-    await api.resetPassword({ path: { id: user.id }, headers: await headers(user.version), throwOnError: true })
-    action.saved('Password reset and email submitted')
-  }
   const passwordField = <FormField label={user ? 'New password' : 'Initial password'}>
     <input type="password" required autoComplete="new-password" value={password} minLength={Number(config.minimumLength)}
       maxLength={Number(config.maximumLength)} onChange={e => setPassword(e.target.value)} />
@@ -75,7 +68,7 @@ function Editor({ user, grants, available, firms, groups, config, account }: Pro
   return <>
     <div className="sub"><Link className="sub" to="/admin/users">Users</Link> / {title}</div>
     <PageHeader title={<>{title} {user && <StatusPill status={user.status!} />}</>}>
-      {user?.enabled && user.email !== account.email && <Button disabled={action.busy} onClick={() => action.run(resetPassword)}>Reset password</Button>}
+      {user?.enabled && user.email !== account.email && <ResetPassword user={user} discard={discardEdits} />}
       {user && <Button onClick={() => action.run(changeStatus)}>{user.enabled ? 'Disable' : 'Reactivate'} user</Button>}
       <Button primary disabled={action.busy} onClick={() => action.run(save)}>Save</Button>
     </PageHeader>
