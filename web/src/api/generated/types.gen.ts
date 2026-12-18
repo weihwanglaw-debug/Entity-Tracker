@@ -105,7 +105,6 @@ export type MasterEdit = {
     active: boolean;
     description?: string;
     categories?: null | Array<string>;
-    heading?: string;
     needsExpiry?: boolean;
     maximumAgeDays?: null | number | string;
     kind?: string;
@@ -709,6 +708,7 @@ export type ListMasterData = {
         SortBy?: string;
         SortDirection?: string;
         active?: boolean;
+        category?: string;
     };
     url: '/api/v1/master/{list}';
 };

@@ -81,3 +81,11 @@ Each parent has a UUID, active flag, version and update timestamp. The API valid
 Under /api/v1/master/{list}, GET lists, POST creates and PUT or DELETE with /{id} edits or removes a record. Lists are categories, obligation-types, document-types, reminder-types and service-providers. GET /api/v1/master/reminder-types/{id} supplies the timing editor. All operations use the administrator filter. Writes require CSRF protection, version checks for existing records, and record activity in the same transaction. Existing category and company lookups remain in use.
 
 Back up before applying the migration. Restore a verified copy in a separate database for recovery or use a reviewed forward migration. Reverting application code alone leaves the additional tables intact.
+
+## 007_document_categories.sql · CT-04, DT-01–DT-03, UI-03
+
+Migration 007 drops document_types.heading. It preserves document IDs, category links, versions and expiry settings. The master seed joins new document type IDs to categories directly by the seed mapping. Existing installations do not repeat the seed.
+
+GET /api/v1/master/document-types accepts an optional category UUID. Each match appears once, even with several categories. Search, status and category apply before alphabetical sorting and pagination. Omit the category parameter for all types. Inactive assignments remain filterable. Category selection and access rules are unchanged.
+
+The old heading cannot be inferred reliably from multiple categories. To restore it, recover the pre-migration backup separately and match records by ID.

@@ -13,8 +13,8 @@ public static class AdminEndpoints
         group.MapPut("/system-settings/email", (AdminStore store, SettingEdit input) => store.EditDelivery(input))
             .WithName("SaveDelivery").Produces<DeliverySettings>();
         group.MapPost("/system-settings/test-email", (AdminStore store) => store.TestEmail()).WithName("TestEmail").Produces(204);
-        group.MapGet("/master/{list}", (AdminStore store, string list, [AsParameters] ListQuery q, bool? active) =>
-            store.ListMaster(list,q,active)).WithName("ListMaster").Produces<PageResult<MasterRow>>();
+        group.MapGet("/master/{list}", (AdminStore store, string list, [AsParameters] ListQuery q, bool? active, Guid? category) =>
+            store.ListMaster(list,q,active,category)).WithName("ListMaster").Produces<PageResult<MasterRow>>();
         group.MapGet("/master/reminder-types/{id:guid}", (AdminStore store, Guid id) =>
             store.Reminder(id)).WithName("GetReminder").Produces<MasterRow>();
         group.MapPost("/master/{list}", (AdminStore store, string list, MasterEdit input) =>

@@ -16,7 +16,7 @@ Leaving an edited record offers Keep editing or Discard. Explicit Cancel discard
 
 Open Master lists from the sidebar. Use the tabs to switch lists. Add opens a row at the top for categories, obligation types, document types and service providers. Edit changes a row in place. Save applies the change. Use Inactive to preserve an entry and its existing references. Delete requires confirmation. Categories referenced by access blocks or default selections cannot be deleted.
 
-Document groups organise the list. Multiple default categories are allowed. An expiry date and a maximum age are mutually exclusive. The sample Certificate of Incumbency uses 90 days. Certificate of Incorporation is an ordinary active document type. Obligation types allow one optional default category.
+Document types appear alphabetically. Use Add category to assign multiple categories. Filter by any one of them alongside name search and status. Inactive categories remain available as filters for existing assignments. An expiry date and a maximum age are mutually exclusive. The sample Certificate of Incumbency uses 90 days. Certificate of Incorporation is an ordinary active document type. Obligation types allow one optional default category.
 
 Open a reminder type to change its timing. Put the largest lead time first, with no duplicate starts. Zero denotes the due date. Repeat intervals and optional escalation must be positive. No recipients are stored here. There are no open tasks in Phase 1. Active providers show upcoming expiry within 60 days and expired contracts on the list. No background mail, task scheduling or company assignment UI is included.
 
@@ -35,7 +35,7 @@ Use PowerShell 7 from the project root, Node 24 with npm, .NET SDK 10, PostgreSQ
 3. Enter a fictional administrator email and a private password of 6–128 characters twice. If provisioning was already completed, run `./scripts/seed.ps1` alone. Rerunning seeding does not reset credentials.
 4. Run `npm --prefix web run build` then `./scripts/run.ps1`. Open https://localhost:7143. Stop with Ctrl+C.
 
-The application reads branding from PostgreSQL and security settings from api/appsettings.json. Existing installations must apply migrations through 006 before starting this release. It uses secure same-origin cookies. Never serve the repository as a static directory. Only web/dist is served by the API. Hosting and external identity providers remain unconfigured. Only test and reset email are supported.
+The application reads branding from PostgreSQL and security settings from api/appsettings.json. Existing installations must apply migrations through 007 before starting this release. It uses secure same-origin cookies. Never serve the repository as a static directory. Only web/dist is served by the API. Hosting and external identity providers remain unconfigured. Only test and reset email are supported.
 
 ## Password resets and email
 

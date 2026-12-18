@@ -4,7 +4,7 @@ using System.Net.Mail;
 
 public record ReminderStep(int DaysBefore, int RepeatDays);
 public record MasterEdit(string Name, bool Active, string Description = "", Guid[]? Categories = null,
-    string Heading = "", bool NeedsExpiry = false, int? MaximumAgeDays = null,
+    bool NeedsExpiry = false, int? MaximumAgeDays = null,
     string Kind = "", string Jurisdiction = "", string Contact = "", string Email = "",
     DateOnly? Appointed = null, DateOnly? ContractExpiry = null,
     ReminderStep[]? Steps = null, int? OverdueDays = null, int? EscalationDays = null);
@@ -30,7 +30,7 @@ public sealed partial class AdminStore
             "categories" => "coalesce(description,'')",
             "obligation_types" => "array_remove(ARRAY[category_id],NULL)",
             "document_types" => """
-                heading,needs_expiry,maximum_age_days,
+                needs_expiry,maximum_age_days,
                 ARRAY(SELECT category_id FROM document_type_categories WHERE document_id=m.id ORDER BY category_id)
                 """,
             "reminder_types" => """
@@ -50,8 +50,8 @@ public sealed partial class AdminStore
             {
                 "categories" => entry with { Description = r.GetString(4) },
                 "obligation_types" => entry with { Categories = r.GetFieldValue<Guid[]>(4) },
-                "document_types" => entry with { Heading = r.GetString(4), NeedsExpiry = r.GetBoolean(5),
-                    MaximumAgeDays = Number(6), Categories = r.GetFieldValue<Guid[]>(7) },
+                "document_types" => entry with { NeedsExpiry = r.GetBoolean(4),
+                    MaximumAgeDays = Number(5), Categories = r.GetFieldValue<Guid[]>(6) },
                 "reminder_types" => entry with { Description = r.GetString(4), OverdueDays = Number(5), EscalationDays = Number(6),
                     Steps = r.GetFieldValue<int[]>(7).Zip(r.GetFieldValue<int[]>(8), (start,repeat) => new ReminderStep(start,repeat)).ToArray() },
                 _ => entry with { Kind = r.GetString(4), Jurisdiction = r.GetString(5), Contact = r.GetString(6),
@@ -61,19 +61,21 @@ public sealed partial class AdminStore
         }, ("all",id == null),("id",id ?? Guid.Empty));
     }
 
-    public async Task<IResult> ListMaster(string list, ListQuery query, bool? active)
+    public async Task<IResult> ListMaster(string list, ListQuery query, bool? active, Guid? category)
     {
         if (MasterTable(list) is not string table) return Results.NotFound();
+        if (category.HasValue && table != "document_types") return Invalid("category","Category filtering is available for document types.");
         var rows = (await ReadMaster(table)).Where(row =>
         {
             var e = row.Entry;
-            return (active == null || e.Active == active) && new[] { e.Name,e.Description,e.Heading,e.Kind,e.Jurisdiction,e.Contact,e.Email }.Any(query.Matches);
+            return (active == null || e.Active == active)
+                && (category == null || e.Categories?.Contains(category.Value) == true)
+                && new[] { e.Name,e.Description,e.Kind,e.Jurisdiction,e.Contact,e.Email }.Any(query.Matches);
         });
         return Results.Ok(query.Slice(rows, r => query.SortBy switch
         {
             "status" => r.Entry.Active,
             "expiry" => r.Entry.ContractExpiry ?? DateOnly.MaxValue,
-            "group" => r.Entry.Heading + "\t" + r.Entry.Name,
             _ => r.Entry.Name
         }));
     }
@@ -124,10 +126,8 @@ public sealed partial class AdminStore
                 fields["category_id"] = ids.Length == 0 ? DBNull.Value : ids[0];
                 break;
             case "document_types":
-                if (string.IsNullOrWhiteSpace(input.Heading)) return Invalid("heading","Choose a group.");
                 if (input.MaximumAgeDays is <= 0 || (input.NeedsExpiry && input.MaximumAgeDays.HasValue))
                     return Invalid("maximumAgeDays","Use a positive maximum age or an expiry date, never both.");
-                fields["heading"] = input.Heading.Trim();
                 fields["needs_expiry"] = input.NeedsExpiry;
                 fields["maximum_age_days"] = (object?)input.MaximumAgeDays ?? DBNull.Value;
                 break;

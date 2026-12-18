@@ -320,7 +320,6 @@ body:has(.scrim--fixed),body:has(.drawer-open){overflow:hidden}
 .master-grid .master-edit .btn{white-space:normal}
 .master-grid .master-edit .input-sm[type=number]{width:120px}
 .master-grid .master-edit input[type=date]{color-scheme:dark}
-.master-grid th[scope=rowgroup]{background:var(--bg2);color:var(--accent)}
 @media(max-width:760px){
   .reminder-steps th{white-space:normal;overflow-wrap:anywhere}
   .reminder-steps th,.reminder-steps td{padding:8px 6px}
@@ -334,7 +333,6 @@ body:has(.scrim--fixed),body:has(.drawer-open){overflow:hidden}
   .master-grid td[data-label]::before{content:attr(data-label);display:block;color:var(--tx2);font-size:12px;margin-bottom:4px}
   .master-grid .master-edit input,.master-grid .master-edit select,.master-grid .master-edit .input-sm[type=number]{width:100%}
   .master-grid td .cluster{width:auto;justify-content:flex-end}
-  .master-grid th[scope=rowgroup]{white-space:normal}
   .master-tabs a{padding-inline:10px}
   .master-filter input{width:100%}
 }

@@ -248,7 +248,7 @@ Retention means how long records and documents must be kept before they may be d
 | CT-01 | A master list of categories (for example Finance, Legal, Accounting, Compliance, Banker, HR), managed by admins | M |
 | CT-02 | Documents and tasks can have one or more categories (multi-select). At least one is required, with a default if none is chosen | M |
 | CT-03 | Categories can be renamed and deactivated. A category in use cannot be deleted. Deactivated categories stay on old items but cannot be chosen for new ones. No usage counts and no merge | M |
-| CT-04 | Document types are a separate master list, with default categories and settings (see 3.8.1) | M |
+| CT-04 | Document types are a separate master list, with categories and settings (see 3.8.1) | M |
 | CT-05 | Filter documents, tasks and reports by category | M |
 | CT-06 | Alerts can be sent to people who have access to a task's company and category | S |
 | CT-07 | Categories drive access (see 3.10), replacing the earlier module-based permissions and the restricted-items setting | M |
@@ -268,9 +268,9 @@ Approval workflow is not part of this stage.
 ### 3.8.1 Document Types
 | ID | Requirement | Pri |
 |---|---|---|
-| DT-01 | A master list of document types, managed by admins, shown grouped under headings such as Corporate secretarial (M&A, Registers, Board resolutions, Annual return, AGM minutes), Legal (Contracts, Agreements), Finance (Audited financial statement, Tax returns, GST filing), HR/Admin (Employment contracts, Lease) and Assets (Title deeds, Properties, Investment) | M |
-| DT-02 | Each type has default categories, whether an expiry date is needed, an optional maximum age that raises an alert (for example the Certificate of Incumbency), and a status | M |
-| DT-03 | The grouping is a heading only; a document can have several categories | M |
+| DT-01 | Admins manage a single alphabetical list of document types. Show Categories alongside the name, expiry settings and status. | M |
+| DT-02 | Each type has categories, whether an expiry date is needed, an optional maximum age that raises an alert (for example the Certificate of Incumbency), and a status | M |
+| DT-03 | A document type can have several categories. The All categories filter shows every type. Selecting one category shows each matching type once, including types that also have other categories. Combine this filter with name search and status. | M |
 | DT-04 | Certificate of Incumbency maximum age and whether the Certificate of Incorporation is tracked are settings on the document type | M |
 
 ### 3.16 Entity Information
@@ -462,7 +462,7 @@ AI is an add-on. The core system must work without it.
 | Task | company, task type or title, one-time or recurring, frequency, due date, reminder type, categories, recipient roles, escalation roles, extra email addresses, created by, linked documents, status, status history |
 | RecurringSeries | company, task type, frequency, status (active, stopped by user), linked occurrences |
 | ReminderType | name, steps (start days before due, repeat), overdue repeat, escalate after days, status. Timing only, no recipients |
-| DocumentType | name, group heading, default categories, expiry needed, maximum age, status |
+| DocumentType | name, categories, expiry needed, maximum age, status |
 | Person | full name, nationality, contact, address, passport or NRIC, date of birth |
 | BeneficialOwner | company, person, ownership %, voting %, PEP status, sanctions check status, effective date |
 | BankAccount | company, bank, account number, signatories |

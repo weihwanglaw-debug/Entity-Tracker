@@ -836,6 +836,14 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ],
         "responses": {
@@ -3717,10 +3725,6 @@
               "type": "string",
               "format": "uuid"
             }
-          },
-          "heading": {
-            "type": "string",
-            "default": ""
           },
           "needsExpiry": {
             "type": "boolean",

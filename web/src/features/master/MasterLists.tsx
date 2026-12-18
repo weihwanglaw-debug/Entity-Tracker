@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import * as api from '../../api/generated'
 import { DataTable, Pager, Selection, StatusPill } from '../../components/admin'
@@ -13,12 +13,11 @@ const definitions: Record<string, { title: string; subtitle: string; columns: st
     columns:['Reminder type','Steps','When overdue','Used by'] },
   categories: { title:'Categories', subtitle:'Groups used on documents and tasks, and to decide who can see what',
     columns:['Category','Description'] },
-  'document-types': { title:'Document types', subtitle:'What kind of document it is, with default categories and settings',
-    columns:['Document type','Group','Default categories','Needs expiry date','Maximum age (days)'] },
+  'document-types': { title:'Document types', subtitle:'Manage categories and expiry settings for each document type',
+    columns:['Document type','Categories','Needs expiry date','Maximum age (days)'] },
   'service-providers': { title:'Service providers', subtitle:'Registered agents and company secretaries used by the companies',
     columns:['Provider','Type','Jurisdiction','Contact person','Email','Appointed','Contract expiry'] },
 }
-const groups = ['Corporate secretarial','Legal','Finance','HR/Admin','Assets']
 const kinds = ['Registered agent','Corporate secretary','Corporate secretary (outsourced)']
 export const reminderPath = '/master/reminder-types'
 export function ActiveSelect({ active, change }: { active:boolean; change:(active:boolean)=>void }) {
@@ -45,7 +44,7 @@ function Grid({ list }: {list:string}) {
   const reminders = list === 'reminder-types'
   const docs = list === 'document-types'
   const providers = list === 'service-providers'
-  const [query,setQuery] = useState({ Page:1, Search:'', SortBy:docs ? 'group' : 'name', active:undefined as boolean|undefined })
+  const [query,setQuery] = useState({ Page:1, Search:'', SortBy:'name', category:undefined as string|undefined, active:undefined as boolean|undefined })
   const [refresh,reload] = useState(0)
   const {data,error} = useData(load, JSON.stringify({ list,query,refresh }))
   const [editor,edit] = useState<{row?:api.MasterRow} | null>(null)
@@ -76,6 +75,11 @@ function Grid({ list }: {list:string}) {
     <div className="bar master-filter">
       <input type="search" aria-label={'Search '+title} placeholder={'Search '+title.toLowerCase()} value={query.Search} disabled={!!editor}
         onChange={e=>setQuery({...query,Page:1,Search:e.target.value})}/>
+      {docs && <select aria-label="Filter by category" disabled={!!editor || !choices.data} value={query.category ?? ''}
+        onChange={e=>setQuery({...query,Page:1,category:e.target.value || undefined})}>
+        <option value="">All categories</option>
+        {options.map(c=><option key={c.id} value={c.id}>{c.name}{!c.active && ' (inactive)'}</option>)}
+      </select>}
       <select aria-label="Filter by status" disabled={!!editor} value={String(query.active)} onChange={e=>setQuery({...query,Page:1,
         active:e.target.value === 'undefined' ? undefined : e.target.value === 'true'})}>
         <option value="undefined">All statuses</option><option value="true">Active</option><option value="false">Inactive</option>
@@ -88,15 +92,14 @@ function Grid({ list }: {list:string}) {
       <div className="master-grid">
         <DataTable columns={allColumns}>
           {editor && !editor.row && <EditRow list={list} options={options} cancel={()=>edit(null)} saved={saved}/>}
-          {data.items.map((row,i) => <Group key={row.id} heading={docs && row.entry.heading !== data.items[i-1]?.entry.heading ? row.entry.heading : ''} span={allColumns.length}>
-            {editor?.row?.id === row.id ? <EditRow row={row} list={list} options={options} cancel={()=>edit(null)} saved={saved}/> :
-              <tr><td data-label={columns[0]}>{row.entry.name}</td><Values list={list} row={row} options={options}/>
+          {data.items.map(row => editor?.row?.id === row.id ?
+              <EditRow key={row.id} row={row} list={list} options={options} cancel={()=>edit(null)} saved={saved}/> :
+              <tr key={row.id}><td data-label={columns[0]}>{row.entry.name}</td><Values list={list} row={row} options={options}/>
                 <td data-label="Status"><StatusPill status={row.entry.active ? 'Active' : 'Inactive'}/></td>
                 <td><div className="cluster">
                   <Button disabled={!!editor || deletion.busy || !choices.data} onClick={()=>reminders ? navigate(reminderPath+'/'+row.id) : edit({row})}>{reminders ? 'Open' : 'Edit'}</Button>
                   <Button disabled={!!editor || deletion.busy} onClick={()=>deletion.run(()=>remove(row))}>Delete</Button>
-                </div></td></tr>}
-          </Group>)}
+                </div></td></tr>)}
           {!data.items.length && !editor && <tr><td colSpan={allColumns.length}>No matching entries.</td></tr>}
         </DataTable>
         {!editor && <Pager page={query.Page} total={Number(data.total)} change={Page=>setQuery({...query,Page})}/>}
@@ -105,9 +108,6 @@ function Grid({ list }: {list:string}) {
 }
 async function loadChoices(key:string) {
   return key.startsWith('document-types:') || key.startsWith('obligation-types:') ? categories() : []
-}
-function Group({heading,span,children}:{heading?:string;span:number;children:ReactNode}) {
-  return <>{heading && <tr><th scope="rowgroup" colSpan={span}>{heading}</th></tr>}{children}</>
 }
 function interval(days?:number|string|null) { return Number(days) === 1 ? 'every day' : 'every '+days+' days' }
 function Values({list,row,options}:{list:string;row:api.MasterRow;options:api.Choice[]}) {
@@ -124,13 +124,13 @@ function Values({list,row,options}:{list:string;row:api.MasterRow;options:api.Ch
         {e.active && row.daysToExpiry != null && days <= 60 && <div><span className={'pill '+(days<0?'err':'warn')}>
           {days<0?'Expired':days===0?'Expires today':'Expires in '+days+(days===1?' day':' days')}</span></div>}</td></>
   }
-  const chips = <td data-label="Default categories">{e.categories?.length ? e.categories.map(id=><span key={id} className="chip">{label(options,id)}
+  const chips = <td data-label={list === 'obligation-types' ? 'Default category' : 'Categories'}>{e.categories?.length ? e.categories.map(id=><span key={id} className="chip">{label(options,id)}
     {options.find(o=>o.id===id)?.active === false && ' (inactive)'}</span>) : '—'}</td>
-  return list === 'obligation-types' ? chips : <><td data-label="Group">{e.heading}</td>{chips}<td data-label="Needs expiry date">{e.needsExpiry?'Yes':'No'}</td><td data-label="Maximum age (days)">{e.maximumAgeDays ?? 'None'}</td></>
+  return list === 'obligation-types' ? chips : <>{chips}<td data-label="Needs expiry date">{e.needsExpiry?'Yes':'No'}</td><td data-label="Maximum age (days)">{e.maximumAgeDays ?? 'None'}</td></>
 }
 
 function EditRow({list,row,options,cancel,saved}:{list:string;row?:api.MasterRow;options:api.Choice[];cancel:()=>void;saved:()=>void}) {
-  const original:api.MasterEdit = row?.entry ?? {name:'',active:true,...(list==='document-types'?{heading:groups[0]}:list==='service-providers'?{kind:kinds[0]}:{})}
+  const original:api.MasterEdit = row?.entry ?? {name:'',active:true,...(list==='service-providers'?{kind:kinds[0]}:{})}
   const [entry,set] = useState(original)
   const action = useAction()
   const [ageIssue,setAgeIssue] = useState('')
@@ -145,7 +145,7 @@ function EditRow({list,row,options,cancel,saved}:{list:string;row?:api.MasterRow
       value={String(entry[key]??'')} disabled={action.busy || (key==='maximumAgeDays' && entry.needsExpiry)}
       onChange={e=>patch({[key]:type==='text'?e.target.value:e.target.value||null})}/>{error(key)}</td>
   }
-  function select(key:'heading'|'kind',title:string,values:string[]) {
+  function select(key:'kind',title:string,values:string[]) {
     return <td data-label={title}><select className="select-sm" aria-label={title} value={entry[key]} onChange={e=>patch({[key]:e.target.value})}>
       {values.map(v=><option key={v}>{v}</option>)}</select>{error(key)}</td>
   }
@@ -157,8 +157,7 @@ function EditRow({list,row,options,cancel,saved}:{list:string;row?:api.MasterRow
       <option value="">None</option>{options.filter(c=>c.active || row?.entry.categories?.includes(c.id)).map(c=>
         <option key={c.id} value={c.id}>{c.name}{!c.active && ' (inactive)'}</option>)}</select>{error('categories')}</td>}
     {list==='document-types' && <>
-      {select('heading','Group',groups)}
-      <td data-label="Default categories"><Selection label="Default category" options={options} selected={entry.categories??[]} change={categories=>patch({categories})}/>{error('categories')}</td>
+      <td data-label="Categories"><Selection label="Add category" options={options} selected={entry.categories??[]} change={categories=>patch({categories})}/>{error('categories')}</td>
       <td data-label="Needs expiry date"><select aria-label="Needs expiry date" className="select-sm" value={entry.needsExpiry?'Yes':'No'}
         onChange={e=>patch({needsExpiry:e.target.value==='Yes',maximumAgeDays:null})}><option>No</option><option>Yes</option></select></td>
       {input('maximumAgeDays','Maximum age','number')}</>}
