@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AppConfigData, AppConfigResponses, BrandLogoData, BrandLogoErrors, BrandLogoResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CreateRoleData, CreateRoleErrors, CreateRoleResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CurrentUserData, CurrentUserErrors, CurrentUserResponses, DeleteRoleData, DeleteRoleErrors, DeleteRoleResponses, DuplicateRoleData, DuplicateRoleErrors, DuplicateRoleResponses, GetAccessData, GetAccessErrors, GetAccessResponses, GetCsrfData, GetCsrfResponses, GetDeliveryData, GetDeliveryErrors, GetDeliveryResponses, GetHistoryData, GetHistoryErrors, GetHistoryResponses, GetMembersData, GetMembersErrors, GetMembersResponses, GetRoleData, GetRoleErrors, GetRoleResponses, GetSettingsData, GetSettingsErrors, GetSettingsResponses, GetUserData, GetUserErrors, GetUserResponses, ListCategoriesData, ListCategoriesErrors, ListCategoriesResponses, ListCompaniesData, ListCompaniesErrors, ListCompaniesResponses, ListRolesData, ListRolesErrors, ListRolesResponses, ListUsersData, ListUsersErrors, ListUsersResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MyAccessData, MyAccessErrors, MyAccessResponses, ResetPasswordData, ResetPasswordErrors, ResetPasswordResponses, SaveDeliveryData, SaveDeliveryErrors, SaveDeliveryResponses, SaveSettingsData, SaveSettingsErrors, SaveSettingsResponses, TestEmailData, TestEmailErrors, TestEmailResponses, UpdateMembersData, UpdateMembersErrors, UpdateMembersResponses, UpdateRoleData, UpdateRoleErrors, UpdateRoleResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses } from './types.gen';
+import type { AppConfigData, AppConfigResponses, BrandLogoData, BrandLogoErrors, BrandLogoResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CreateMasterData, CreateMasterErrors, CreateMasterResponses, CreateRoleData, CreateRoleErrors, CreateRoleResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CurrentUserData, CurrentUserErrors, CurrentUserResponses, DeleteMasterData, DeleteMasterErrors, DeleteMasterResponses, DeleteRoleData, DeleteRoleErrors, DeleteRoleResponses, DuplicateRoleData, DuplicateRoleErrors, DuplicateRoleResponses, GetAccessData, GetAccessErrors, GetAccessResponses, GetCsrfData, GetCsrfResponses, GetDeliveryData, GetDeliveryErrors, GetDeliveryResponses, GetHistoryData, GetHistoryErrors, GetHistoryResponses, GetMembersData, GetMembersErrors, GetMembersResponses, GetReminderData, GetReminderErrors, GetReminderResponses, GetRoleData, GetRoleErrors, GetRoleResponses, GetSettingsData, GetSettingsErrors, GetSettingsResponses, GetUserData, GetUserErrors, GetUserResponses, ListCategoriesData, ListCategoriesErrors, ListCategoriesResponses, ListCompaniesData, ListCompaniesErrors, ListCompaniesResponses, ListMasterData, ListMasterErrors, ListMasterResponses, ListRolesData, ListRolesErrors, ListRolesResponses, ListUsersData, ListUsersErrors, ListUsersResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MyAccessData, MyAccessErrors, MyAccessResponses, ResetPasswordData, ResetPasswordErrors, ResetPasswordResponses, SaveDeliveryData, SaveDeliveryErrors, SaveDeliveryResponses, SaveSettingsData, SaveSettingsErrors, SaveSettingsResponses, TestEmailData, TestEmailErrors, TestEmailResponses, UpdateMasterData, UpdateMasterErrors, UpdateMasterResponses, UpdateMembersData, UpdateMembersErrors, UpdateMembersResponses, UpdateRoleData, UpdateRoleErrors, UpdateRoleResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -71,6 +71,30 @@ export const saveDelivery = <ThrowOnError extends boolean = false>(options: Opti
 });
 
 export const testEmail = <ThrowOnError extends boolean = false>(options: Options<TestEmailData, ThrowOnError>): RequestResult<TestEmailResponses, TestEmailErrors, ThrowOnError> => (options.client ?? client).post<TestEmailResponses, TestEmailErrors, ThrowOnError>({ url: '/api/v1/system-settings/test-email', ...options });
+
+export const listMaster = <ThrowOnError extends boolean = false>(options: Options<ListMasterData, ThrowOnError>): RequestResult<ListMasterResponses, ListMasterErrors, ThrowOnError> => (options.client ?? client).get<ListMasterResponses, ListMasterErrors, ThrowOnError>({ url: '/api/v1/master/{list}', ...options });
+
+export const createMaster = <ThrowOnError extends boolean = false>(options: Options<CreateMasterData, ThrowOnError>): RequestResult<CreateMasterResponses, CreateMasterErrors, ThrowOnError> => (options.client ?? client).post<CreateMasterResponses, CreateMasterErrors, ThrowOnError>({
+    url: '/api/v1/master/{list}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const getReminder = <ThrowOnError extends boolean = false>(options: Options<GetReminderData, ThrowOnError>): RequestResult<GetReminderResponses, GetReminderErrors, ThrowOnError> => (options.client ?? client).get<GetReminderResponses, GetReminderErrors, ThrowOnError>({ url: '/api/v1/master/reminder-types/{id}', ...options });
+
+export const deleteMaster = <ThrowOnError extends boolean = false>(options: Options<DeleteMasterData, ThrowOnError>): RequestResult<DeleteMasterResponses, DeleteMasterErrors, ThrowOnError> => (options.client ?? client).delete<DeleteMasterResponses, DeleteMasterErrors, ThrowOnError>({ url: '/api/v1/master/{list}/{id}', ...options });
+
+export const updateMaster = <ThrowOnError extends boolean = false>(options: Options<UpdateMasterData, ThrowOnError>): RequestResult<UpdateMasterResponses, UpdateMasterErrors, ThrowOnError> => (options.client ?? client).put<UpdateMasterResponses, UpdateMasterErrors, ThrowOnError>({
+    url: '/api/v1/master/{list}/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 export const listUsers = <ThrowOnError extends boolean = false>(options?: Options<ListUsersData, ThrowOnError>): RequestResult<ListUsersResponses, ListUsersErrors, ThrowOnError> => (options?.client ?? client).get<ListUsersResponses, ListUsersErrors, ThrowOnError>({ url: '/api/v1/users', ...options });
 

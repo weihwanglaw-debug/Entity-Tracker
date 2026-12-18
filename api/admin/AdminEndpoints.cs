@@ -13,6 +13,16 @@ public static class AdminEndpoints
         group.MapPut("/system-settings/email", (AdminStore store, SettingEdit input) => store.EditDelivery(input))
             .WithName("SaveDelivery").Produces<DeliverySettings>();
         group.MapPost("/system-settings/test-email", (AdminStore store) => store.TestEmail()).WithName("TestEmail").Produces(204);
+        group.MapGet("/master/{list}", (AdminStore store, string list, [AsParameters] ListQuery q, bool? active) =>
+            store.ListMaster(list,q,active)).WithName("ListMaster").Produces<PageResult<MasterRow>>();
+        group.MapGet("/master/reminder-types/{id:guid}", (AdminStore store, Guid id) =>
+            store.Reminder(id)).WithName("GetReminder").Produces<MasterRow>();
+        group.MapPost("/master/{list}", (AdminStore store, string list, MasterEdit input) =>
+            store.SaveMaster(list,null,input)).WithName("CreateMaster").Produces<Saved>();
+        group.MapPut("/master/{list}/{id:guid}", (AdminStore store, string list, Guid id, MasterEdit input) =>
+            store.SaveMaster(list,id,input)).WithName("UpdateMaster").Produces<Saved>();
+        group.MapDelete("/master/{list}/{id:guid}", (AdminStore store, string list, Guid id) =>
+            store.DeleteMaster(list,id)).WithName("DeleteMaster").Produces<Saved>();
         group.MapGet("/users",(AdminStore store,[AsParameters] ListQuery q, Guid? role,string? status) => store.ListUsers(q,role,status))
             .WithName("ListUsers").Produces<PageResult<UserView>>();
         group.MapGet("/users/{id:guid}",(AdminStore store,Guid id) => store.User(id)).WithName("GetUser").Produces<UserView>();

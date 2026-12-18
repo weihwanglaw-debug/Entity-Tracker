@@ -100,6 +100,32 @@ export type LoginInput = {
     password: string;
 };
 
+export type MasterEdit = {
+    name: string;
+    active: boolean;
+    description?: string;
+    categories?: null | Array<string>;
+    heading?: string;
+    needsExpiry?: boolean;
+    maximumAgeDays?: null | number | string;
+    kind?: string;
+    jurisdiction?: string;
+    contact?: string;
+    email?: string;
+    appointed?: null | string;
+    contractExpiry?: null | string;
+    steps?: null | Array<ReminderStep>;
+    overdueDays?: null | number | string;
+    escalationDays?: null | number | string;
+};
+
+export type MasterRow = {
+    id: string;
+    version: number | string;
+    entry: MasterEdit;
+    daysToExpiry?: null | number | string;
+};
+
 export type MembersEdit = {
     users: Array<string>;
 };
@@ -111,6 +137,11 @@ export type PageResultOfChoice = {
 
 export type PageResultOfHistoryEntry = {
     items: Array<HistoryEntry>;
+    total: number | string;
+};
+
+export type PageResultOfMasterRow = {
+    items: Array<MasterRow>;
     total: number | string;
 };
 
@@ -141,6 +172,11 @@ export type ProblemDetails = {
     status?: null | number | string;
     detail?: null | string;
     instance?: null | string;
+};
+
+export type ReminderStep = {
+    daysBefore: number | string;
+    repeatDays: number | string;
 };
 
 export type RoleEdit = {
@@ -660,6 +696,276 @@ export type TestEmailResponses = {
 };
 
 export type TestEmailResponse = TestEmailResponses[keyof TestEmailResponses];
+
+export type ListMasterData = {
+    body?: never;
+    path: {
+        list: string;
+    };
+    query?: {
+        Page?: number | string;
+        PageSize?: number | string;
+        Search?: string;
+        SortBy?: string;
+        SortDirection?: string;
+        active?: boolean;
+    };
+    url: '/api/v1/master/{list}';
+};
+
+export type ListMasterErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Precondition Failed
+     */
+    412: ProblemDetails;
+};
+
+export type ListMasterError = ListMasterErrors[keyof ListMasterErrors];
+
+export type ListMasterResponses = {
+    /**
+     * OK
+     */
+    200: PageResultOfMasterRow;
+};
+
+export type ListMasterResponse = ListMasterResponses[keyof ListMasterResponses];
+
+export type CreateMasterData = {
+    body: MasterEdit;
+    headers: {
+        /**
+         * Obtain from GET /api/v1/auth/csrf using the same cookie session.
+         */
+        'X-CSRF': string;
+    };
+    path: {
+        list: string;
+    };
+    query?: never;
+    url: '/api/v1/master/{list}';
+};
+
+export type CreateMasterErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Precondition Failed
+     */
+    412: ProblemDetails;
+};
+
+export type CreateMasterError = CreateMasterErrors[keyof CreateMasterErrors];
+
+export type CreateMasterResponses = {
+    /**
+     * OK
+     */
+    200: Saved;
+};
+
+export type CreateMasterResponse = CreateMasterResponses[keyof CreateMasterResponses];
+
+export type GetReminderData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/master/reminder-types/{id}';
+};
+
+export type GetReminderErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Precondition Failed
+     */
+    412: ProblemDetails;
+};
+
+export type GetReminderError = GetReminderErrors[keyof GetReminderErrors];
+
+export type GetReminderResponses = {
+    /**
+     * OK
+     */
+    200: MasterRow;
+};
+
+export type GetReminderResponse = GetReminderResponses[keyof GetReminderResponses];
+
+export type DeleteMasterData = {
+    body?: never;
+    headers: {
+        /**
+         * Current record version
+         */
+        'If-Match': string;
+        /**
+         * Obtain from GET /api/v1/auth/csrf using the same cookie session.
+         */
+        'X-CSRF': string;
+    };
+    path: {
+        list: string;
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/master/{list}/{id}';
+};
+
+export type DeleteMasterErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Precondition Failed
+     */
+    412: ProblemDetails;
+};
+
+export type DeleteMasterError = DeleteMasterErrors[keyof DeleteMasterErrors];
+
+export type DeleteMasterResponses = {
+    /**
+     * OK
+     */
+    200: Saved;
+};
+
+export type DeleteMasterResponse = DeleteMasterResponses[keyof DeleteMasterResponses];
+
+export type UpdateMasterData = {
+    body: MasterEdit;
+    headers: {
+        /**
+         * Current record version
+         */
+        'If-Match': string;
+        /**
+         * Obtain from GET /api/v1/auth/csrf using the same cookie session.
+         */
+        'X-CSRF': string;
+    };
+    path: {
+        list: string;
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/master/{list}/{id}';
+};
+
+export type UpdateMasterErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Precondition Failed
+     */
+    412: ProblemDetails;
+};
+
+export type UpdateMasterError = UpdateMasterErrors[keyof UpdateMasterErrors];
+
+export type UpdateMasterResponses = {
+    /**
+     * OK
+     */
+    200: Saved;
+};
+
+export type UpdateMasterResponse = UpdateMasterResponses[keyof UpdateMasterResponses];
 
 export type ListUsersData = {
     body?: never;

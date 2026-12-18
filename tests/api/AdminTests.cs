@@ -8,7 +8,7 @@ using Xunit;
 using static Database;
 
 [Collection("Foundation")]
-public class AdminTests
+public partial class AdminTests
 {
     sealed class CaptureMail : IEmailService
     {
@@ -183,6 +183,9 @@ public class AdminTests
         var promoted = await Get<UserView>(admin, userPath);
         await SavedId(await Send(admin, "PUT", userPath, body with { Roles = [] }, promoted.Version));
         Assert.Equal(HttpStatusCode.Forbidden, (await staff.GetAsync("/api/v1/roles", Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await staff.GetAsync("/api/v1/master/categories",Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Send(staff,"POST","master/categories",new MasterEdit("Denied",true))).StatusCode);
+        await CheckMasterLists(admin, stamp);
         var reset = await Get<UserView>(admin, userPath);
         const string settingsPath = "system-settings/email";
         var route = userPath + "/reset-password";

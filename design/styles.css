@@ -298,3 +298,43 @@ body:has(.scrim--fixed),body:has(.drawer-open){overflow:hidden}
   .auth__card,.dlg{padding:20px}
 }
 @media(prefers-reduced-motion:reduce){.workspace .side{transition:none}}
+
+.master-tabs{max-width:100%;flex-wrap:wrap}
+.master-filter input{min-width:0}
+.master-grid{min-width:0;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.master-grid .tw{max-width:100%}
+.master-grid td{overflow-wrap:break-word;min-width:94px}
+.master-grid td:first-child{min-width:140px;max-width:400px}
+.master-grid td .cluster{flex-wrap:nowrap;white-space:nowrap;width:max-content}
+.master-grid td:last-child{width:1%}
+.master-grid .master-edit td:last-child{position:sticky;right:0;background:var(--card)}
+.master-grid th{white-space:normal}
+.master-grid .pill{white-space:nowrap}
+.master-grid table:has(th:nth-child(9)) td{min-width:72px;padding-inline:8px}
+.master-grid table:has(th:nth-child(9)) td:first-child{min-width:112px}
+.master-grid table:has(th:nth-child(9)) td:nth-child(5){overflow-wrap:anywhere;min-width:126px}
+.master-grid table:has(th:nth-child(9)) td:nth-child(6){min-width:96px}
+.master-grid .master-edit td{vertical-align:top}
+.master-grid .master-edit input{width:154px}
+.master-grid .master-edit .bar{min-width:180px}
+.master-grid .master-edit .btn{white-space:normal}
+.master-grid .master-edit .input-sm[type=number]{width:120px}
+.master-grid .master-edit input[type=date]{color-scheme:dark}
+.master-grid th[scope=rowgroup]{background:var(--bg2);color:var(--accent)}
+@media(max-width:760px){
+  .reminder-steps th{white-space:normal;overflow-wrap:anywhere}
+  .reminder-steps th,.reminder-steps td{padding:8px 6px}
+  .reminder-steps .input-xs{width:100%;min-width:52px}
+  .master-grid thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .master-grid table,.master-grid tbody,.master-grid tr,.master-grid th{display:block}
+  .master-grid tr{padding:12px 14px}
+  .master-grid tr+tr{border-top:1px solid var(--line)}
+  .master-grid td,.master-grid td:first-child,.master-grid td:last-child{display:block;position:static;border:0;width:100%;min-width:0;max-width:none;padding:5px 0;overflow-wrap:anywhere}
+  .master-grid .master-edit td:last-child{position:static}
+  .master-grid td[data-label]::before{content:attr(data-label);display:block;color:var(--tx2);font-size:12px;margin-bottom:4px}
+  .master-grid .master-edit input,.master-grid .master-edit select,.master-grid .master-edit .input-sm[type=number]{width:100%}
+  .master-grid td .cluster{width:auto;justify-content:flex-end}
+  .master-grid th[scope=rowgroup]{white-space:normal}
+  .master-tabs a{padding-inline:10px}
+  .master-filter input{width:100%}
+}

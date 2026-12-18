@@ -127,6 +127,7 @@ group.MapPost("/auth/change-password", (PasswordInput input, HttpContext c, Acco
 group.MapGet("/auth/me/access", SystemBrand.Personal).RequireAuthorization(p => p.RequireAuthenticatedUser().RequireAssertion(c => !c.User.HasClaim("change", "required"))).WithName("MyAccess").ProducesProblem(401).ProducesProblem(403);
 group.MapGet("/branding/logo", SystemBrand.Logo).AllowAnonymous().WithName("BrandLogo").Produces(200,contentType:"image/png").ProducesProblem(404);
 group.MapAdmin();
+app.MapFallbackToFile("/master/{*path:nonfile}", "index.html");
 app.MapFallbackToFile("/settings", "index.html");
 app.MapFallbackToFile("/account", "index.html");
 app.MapFallbackToFile("/admin/{*path:nonfile}", "index.html");

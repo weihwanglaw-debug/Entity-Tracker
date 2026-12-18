@@ -5,9 +5,9 @@ import type { Account, Branding } from '../api/generated'
 
 const icons: Record<string, LucideIcon> = {
   Dashboard: LayoutDashboard, Companies: Building2, People: Users, Compliance: ClipboardCheck,
-  Alerts: Bell, Documents: Files, Reports: ChartColumn, 'Master setup': Settings, 'Users and roles': ShieldCheck,
+  Alerts: Bell, Documents: Files, Reports: ChartColumn, 'Master lists': Layers3, 'Master setup': Settings, 'Users and roles': ShieldCheck,
 }
-const paths: Record<string,string> = { 'Users and roles': '/admin', 'Master setup': '/settings' }
+const paths: Record<string,string> = { 'Master lists': '/master', 'Users and roles': '/admin', 'Master setup': '/settings' }
 export function BrandLogo({ brand }: { brand: Branding }) {
   return brand.hasLogo ? <img className="brand-logo" src={'/api/v1/branding/logo?v=' + brand.version} alt="" /> :
     <span className="brand-logo brand-placeholder"><Layers3 size={21} aria-hidden /></span>

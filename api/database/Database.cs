@@ -27,6 +27,7 @@ public static class Database
         await using var transaction = await connection.BeginTransactionAsync();
         await Sql(connection, "SELECT pg_advisory_xact_lock(7470281)").ExecuteNonQueryAsync();
         var names = typeof(Database).Assembly.GetManifestResourceNames();
+        var seedMaster = false;
         foreach (var name in names.Where(n => n.Contains(".migrations.")).Order())
         {
             var sql = Read(name);
@@ -42,11 +43,13 @@ public static class Database
                 }
             }
             await Sql(connection, sql).ExecuteNonQueryAsync();
+            if (id == "006_master_lists") seedMaster = true;
             await Sql(connection, "INSERT INTO schema_migrations(id,checksum) VALUES(@id,@hash)", ("id", id), ("hash", Hash(sql))).ExecuteNonQueryAsync();
         }
         if (!names.Any(n => n.Contains(".migrations."))) throw new InvalidOperationException("Missing migrations.");
         if (await Sql(connection,"SELECT NOT EXISTS (SELECT 1 FROM companies) AND NOT EXISTS (SELECT 1 FROM categories)").ExecuteScalarAsync() is true)
             await Sql(connection,Read("EntityHub.seed.lookups.sql")).ExecuteNonQueryAsync();
+        if (seedMaster) await Sql(connection,Read("EntityHub.seed.master.sql")).ExecuteNonQueryAsync();
         await transaction.CommitAsync();
     }
 

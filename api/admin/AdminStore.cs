@@ -44,7 +44,7 @@ public sealed partial class AdminStore(NpgsqlDataSource source, ICredentials cre
         }
         catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
         {
-            return Conflict("That email or role name is already in use.");
+            return Conflict(http.Request.Path.StartsWithSegments("/api/v1/master") ? "That entry already exists in this list." : "That email or role name is already in use.");
         }
         catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.ForeignKeyViolation)
         {

@@ -1,6 +1,6 @@
 # EntityHub
 
-Steps A and B provide a React application and an ASP.NET Core 10 API on PostgreSQL 18. System administrators can open Users and roles to manage users and access. Master lists and other modules are unavailable.
+Steps A, B and C provide a React application and an ASP.NET Core 10 API on PostgreSQL 18. System administrators can open Users and roles to manage users and access. Master lists and Master setup are available to System administrators. Other business modules are unavailable.
 
 ## Admin workflow
 
@@ -8,11 +8,19 @@ Steps A and B provide a React application and an ASP.NET Core 10 API on PostgreS
 2. Open Users and roles → Users. Add a user with an initial password, assign roles and save. The saved access summary shows the source role for each grant.
 3. Use the Users tab of a role to edit membership, or assign roles on a user profile. Save one tab before switching. History shows membership and access changes. Empty ordinary roles can be deleted.
 4. Select your name in the header to review your own roles, companies, categories and profile permissions or change your password. Sign out from the header. Accounts without roles see a no-access screen with a sign-out button.
-5. Open Master setup → System settings to set the system name, optional company name and logo. Branding appears on the public sign-in screen. Use a PNG, JPEG or WebP up to 5 MB. The footer uses the system name until you enter a company name. A placeholder icon stands in for a missing logo.
+5. Open Master setup → Branding to set the system name, optional company name and logo. Branding appears on the public sign-in screen. Use a PNG, JPEG or WebP up to 5 MB. The footer uses the system name until you enter a company name. A placeholder icon stands in for a missing logo.
 
 Leaving an edited record offers Keep editing or Discard. Explicit Cancel discards edits immediately. Closing or refreshing a tab with edits uses the browser warning.
 
-This step seeds four fictional companies and eight categories for selection.
+## Master lists
+
+Open Master lists from the sidebar. Use the tabs to switch lists. Add opens a row at the top for categories, obligation types, document types and service providers. Edit changes a row in place. Save applies the change. Use Inactive to preserve an entry and its existing references. Delete requires confirmation. Categories referenced by access blocks or default selections cannot be deleted.
+
+Document groups organise the list. Multiple default categories are allowed. An expiry date and a maximum age are mutually exclusive. The sample Certificate of Incumbency uses 90 days. Certificate of Incorporation is an ordinary active document type. Obligation types allow one optional default category.
+
+Open a reminder type to change its timing. Put the largest lead time first, with no duplicate starts. Zero denotes the due date. Repeat intervals and optional escalation must be positive. No recipients are stored here. There are no open tasks in Phase 1. Active providers show upcoming expiry within 60 days and expired contracts on the list. No background mail, task scheduling or company assignment UI is included.
+
+Initial data includes four fictional companies, eight categories, nine obligation types, seventeen document types, four reminder schedules and two fictional providers. Migration 006 loads the master seed once. Running migrations again preserves edits and deletions.
 
 ## Canonical files
 
@@ -27,7 +35,7 @@ Use PowerShell 7 from the project root, Node 24 with npm, .NET SDK 10, PostgreSQ
 3. Enter a fictional administrator email and a private password of 6–128 characters twice. If provisioning was already completed, run `./scripts/seed.ps1` alone. Rerunning seeding does not reset credentials.
 4. Run `npm --prefix web run build` then `./scripts/run.ps1`. Open https://localhost:7143. Stop with Ctrl+C.
 
-The application reads branding from PostgreSQL and security settings from api/appsettings.json. Existing installations must apply migrations through 005 before starting this release. It uses secure same-origin cookies. Never serve the repository as a static directory. Only web/dist is served by the API. Hosting and external identity providers remain unconfigured. Only test and reset email are supported.
+The application reads branding from PostgreSQL and security settings from api/appsettings.json. Existing installations must apply migrations through 006 before starting this release. It uses secure same-origin cookies. Never serve the repository as a static directory. Only web/dist is served by the API. Hosting and external identity providers remain unconfigured. Only test and reset email are supported.
 
 ## Password resets and email
 
@@ -47,5 +55,5 @@ Changing the default affects subsequent resets only. Preserve the ASP.NET Core D
 - Run `./scripts/generate-client.ps1` when API contracts change. Commit the specification and generated client together. Fetch an anti-forgery token before each write and send it in X-CSRF with the same-origin cookies.
 - Run `./scripts/migrate.ps1` after rebuilding the API when new migration files are added. Setup also reapplies grants. See docs/data-model.md.
 - Standalone checks include `npm --prefix web run lint`, `npm --prefix web run typecheck`, `dotnet build`, `npm --prefix web audit` and `dotnet list package --vulnerable --include-transitive`.
-- The browser suite compares the four user and role screens with the original design references at 1024, 1360 and 1440 pixels. Screenshots are under web/test-results. It blocks the external font request in both views to compare the same fallback font. Use the supplied authentication screenshots for visual review and design/reference/38-MessageDialogs.html for shared messages.
+- The browser suite compares the four user and role screens with the original design references at 1024, 1360 and 1440 pixels. It also checks master reference screens 06, 15, 19, 20, 21 and 29 at 1360 pixels and checks the 390-pixel layout. Screenshots are under web/test-results. It blocks the external font request in both views to compare the same fallback font. Use the supplied authentication screenshots for visual review and design/reference/38-MessageDialogs.html for shared messages.
 - To roll back code, revert the reviewed commit. Preserve database files, local encrypted credentials and backups. No reset endpoint exists.

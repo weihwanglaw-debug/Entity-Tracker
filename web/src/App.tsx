@@ -10,6 +10,8 @@ import { headers, useData } from './features/admin/data'
 import { Users, Roles } from './features/admin/Lists'
 import { UserDetail } from './features/admin/UserDetail'
 import { RoleDetail } from './features/admin/RoleDetail'
+import { MasterLists } from './features/master/MasterLists'
+import { ReminderDetail } from './features/master/ReminderDetail'
 import { Settings } from './features/settings/Settings'
 
 async function bootstrap() {
@@ -55,6 +57,11 @@ export function App() {
           <Route path="/admin/users/:id" element={<UserDetail config={config} account={account} />} />
           <Route path="/admin/roles" element={<Roles />} />
           <Route path="/admin/roles/:id" element={<RoleDetail />} />
+        </>}
+        {account.menu.includes('Master lists') && <>
+          <Route path="/master" element={<Navigate to="/master/obligation-types" replace />} />
+          <Route path="/master/:list" element={<MasterLists />} />
+          <Route path="/master/reminder-types/:id" element={<ReminderDetail />} />
         </>}
         {account.menu.includes('Master setup') && <Route path="/settings" element={<Settings update={setBranding} />} />}
         <Route path="/" element={<MyAccount account={account} />} />

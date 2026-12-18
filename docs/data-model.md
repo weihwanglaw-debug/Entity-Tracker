@@ -62,3 +62,22 @@ The reset stages a newly salted password hash, increments security_version and v
 ## 005_file_smtp.sql · AR-18, AR-19
 
 The local JSON file now supplies the SMTP connection settings. Back up before applying 005 and provision any required credentials separately. This removes the four SMTP columns, preserving the encrypted default password, sender details, URL and version. The API rejects obsolete SMTP keys. Reset invalidates prior sessions and clears must_change_password. Changing the password is now advisory.
+
+## 006_master_lists.sql · CT-01–CT-04, DT-01–DT-04, OB-01, OB-03, SP-01–SP-03, UI-03
+
+The existing categories table remains the single source for roles and default categories. The application role now has write access to categories and these tables.
+
+| Table | Fields and constraints |
+|---|---|
+| obligation_types | Unique name and nullable category_id with restricted deletion |
+| document_types | Unique name, heading, needs_expiry and optional positive maximum_age_days. Expiry and maximum age cannot coexist. |
+| document_type_categories | Composite document_id and category_id. Deleting the type removes its links. Referenced categories cannot be deleted. |
+| reminder_types | Unique name, description, positive overdue_days and optional positive escalation_days |
+| reminder_steps | Composite reminder_id and nonnegative days_before, positive repeat_days. Cascade on removal of the parent. |
+| service_providers | Name, kind and jurisdiction form a unique combination. Contact, email, appointed and contract_expiry describe the relationship. Expiry cannot precede appointment. |
+
+Each parent has a UUID, active flag, version and update timestamp. The API validates active selections, preserves existing inactive defaults, and requires a nonempty sequence of descending reminder steps. The reminder editor stores timing only. Dates use PostgreSQL date and expiry calculations use the database date. The seed runs inside the migration transaction only on initial application of 006, after the category seed.
+
+Under /api/v1/master/{list}, GET lists, POST creates and PUT or DELETE with /{id} edits or removes a record. Lists are categories, obligation-types, document-types, reminder-types and service-providers. GET /api/v1/master/reminder-types/{id} supplies the timing editor. All operations use the administrator filter. Writes require CSRF protection, version checks for existing records, and record activity in the same transaction. Existing category and company lookups remain in use.
+
+Back up before applying the migration. Restore a verified copy in a separate database for recovery or use a reviewed forward migration. Reverting application code alone leaves the additional tables intact.

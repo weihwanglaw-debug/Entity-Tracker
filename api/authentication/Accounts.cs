@@ -16,7 +16,7 @@ public sealed class Accounts(NpgsqlDataSource db, ICredentials credentials, Secu
     readonly string dummy = credentials.Hash(Convert.ToHexString(RandomNumberGenerator.GetBytes(32)));
     public static Account Current(ClaimsPrincipal user) => new(user.Identity!.Name!, user.FindFirstValue(ClaimTypes.Email)!,
         user.HasClaim("change", "required"), SessionAccess.Admin(user) ?
-        ["Dashboard", "Companies", "People", "Compliance", "Alerts", "Documents", "Reports", "Master setup", "Users and roles"] : user.HasClaim("assigned","yes") ? ["Companies", "Compliance", "Alerts", "Documents"] : [], user.HasClaim("assigned","yes"));
+        ["Dashboard", "Companies", "People", "Compliance", "Alerts", "Documents", "Reports", "Master lists", "Master setup", "Users and roles"] : user.HasClaim("assigned","yes") ? ["Companies", "Compliance", "Alerts", "Documents"] : [], user.HasClaim("assigned","yes"));
 
     public async Task<IResult> Login(LoginInput input, HttpContext context)
     {
